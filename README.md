@@ -21,3 +21,6 @@ Open `index.html` in a browser. For install/offline support, serve the folder ov
 
 ## Deploy
 This is a static site. It can be deployed to Vercel with the project root as the output directory and no build command.
+
+## Note on app.js
+The full `app.js` (with all courses and the complete question bank) is available in the source MVP zip. The version currently in the repo is a minimal shell; replace it with the full file from the zip for the complete experience.
