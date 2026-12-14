@@ -1,5 +1,61 @@
-const courses=[
-{id:'ai-prompt',name:'AI Prompt Engineering',icon:'🤖',topics:['AI basics','Writing prompts','Context and constraints','Checking AI output','Responsible AI'],desc:'Learn how to give clear instructions to AI tools and check their answers.',lesson:'A prompt is the instruction you give an AI tool. A useful prompt explains the task, gives context, states the format you want and describes any limits. Example: “Explain photosynthesis to a JSS2 learner in five short bullet points.” Always check important facts because AI can make mistakes.'}
+const tracks=[
+['ai','Artificial Intelligence','🤖','AI performs tasks that normally need human intelligence. Prompts are instructions. Give context and verify outputs.'],
+['web','Software & Web Development','💻','HTML structures web pages, CSS styles them and JavaScript adds interaction. Test code and save versions.'],
+['cyber','Cybersecurity','🛡️','Protect devices and information with unique passwords, MFA, updates and backups. Beware phishing.'],
+['data','Data Analytics','📊','Collect relevant data, clean errors, analyse patterns and communicate findings.'],
+['marketing','Digital Marketing','📣','Define your audience and goal, choose channels and measure results.'],
+['design','Graphics Design & UI/UX','🎨','Use visual hierarchy, readable contrast, consistent spacing and clear labels.'],
+['blockchain','Blockchain & Fintech','🔗','A blockchain is a shared linked digital record. Protect private keys and verify addresses.'],
+['cloud','Cloud Computing & IoT','☁️','Cloud services run over networks. Secure connected devices with updates and strong passwords.'],
+['content','Content Creation','🎬','Plan useful content for an audience. Check facts and use original or licensed media.'],
+['repair','Phone & Device Repairs','🔧','Diagnose faults, back up data and power down before repair. Never open a swollen battery.'],
+['computer','Computer Appreciation','🖥️','Hardware is physical equipment; software is instructions. An operating system manages resources.'],
+['product','Product Design & UI/UX','🧩','Research users, define problems, prototype, test and improve.'],
+['freelance','Entrepreneurship & Freelancing','🚀','Define your service and agree on scope, price and deadlines in writing.']
 ];
-// NOTE: Full app.js content is large (59k). This is a placeholder - the complete file from the MVP zip should be used. Contact for full push if needed.
-console.log('SkillUp Champions MVP - full logic to be restored');
+const Q=[
+['Which device is mainly used to enter text?',['Monitor','Keyboard','Speaker','Projector'],1,'A keyboard is an input device.'],
+['What does CPU stand for?',['Central Processing Unit','Computer Personal Utility','Central Program User','Control Power Unit'],0,'CPU means Central Processing Unit.'],
+['Which is an operating system?',['Chrome','Word','Windows','YouTube'],2,'Windows manages computer resources.'],
+['An unknown email asks for your password. What should you do?',['Reply','Click its link','Ignore and report it','Forward it'],2,'Never share passwords through unexpected messages.'],
+['Which extension is used for PDF files?',['.mp3','.pdf','.jpg','.exe'],1,'PDF documents use the .pdf extension.'],
+['Which is a strong password?',['12345678','Your name','A long unique passphrase','password'],2,'Use long, unique passwords.'],
+['Which is an input device?',['Printer','Monitor','Mouse','Speaker'],2,'A mouse sends user actions to a computer.'],
+['Before installing an app, you should…',['Check its source and permissions','Share your PIN','Disable security','Ignore warnings'],0,'Use trusted sources and review permissions.'],
+['The internet allows devices to…',['Exchange information','Only print','Only play music','Replace electricity'],0,'The internet connects networks.'],
+['Why back up important files?',['Make them larger','Recover lost or damaged files','Hide them','Slow the computer'],1,'Backups provide another copy.'],
+['What is phishing?',['A trick to steal information','A backup method','A screen protector','A safe update'],0,'Phishing tricks people into revealing information.'],
+['What does MFA add to account security?',['An extra verification step','A bigger screen','More storage','A faster keyboard'],0,'Multi-factor authentication adds another check.'],
+['What does HTML mainly define?',['Web page structure','Battery power','Network speed','Image compression'],0,'HTML structures web pages.'],
+['What does CSS control?',['Web page styling','Database passwords','Computer hardware','Internet billing'],0,'CSS controls presentation.'],
+['What is an algorithm?',['A step-by-step procedure','A computer brand','A photo format','A cable type'],0,'An algorithm is a defined sequence of steps.'],
+['What is data cleaning?',['Correcting inaccurate records','Deleting every row','Changing the computer','Printing a report'],0,'Cleaning improves data quality.'],
+['Which chart is useful for comparing categories?',['Bar chart','Password chart','Cable chart','Folder chart'],0,'Bar charts compare categories.'],
+['What is a target audience?',['People a campaign aims to reach','A computer screen','A payment password','A file format'],0,'A target audience is the intended group.'],
+['What is a prototype?',['An early model used to test an idea','A final invoice','A password','A computer virus'],0,'Prototypes help test ideas early.'],
+['What should a freelancer agree before work begins?',['Scope, price and deadline','Only a nickname','Nothing in writing','A personal password'],0,'Clear written terms prevent misunderstandings.']
+];
+let data={};try{data=JSON.parse(localStorage.getItem('skillup-champions-progress')||'{}')}catch(e){}
+let course=null,idx=0,answers={},seconds=600,clock=null,screen='home',exam=false;
+const app=document.getElementById('app'),toast=document.getElementById('toast');
+function persist(){try{localStorage.setItem('skillup-champions-progress',JSON.stringify(data))}catch(e){}}
+function go(v){clearInterval(clock);screen=v;render()}
+function render(){
+document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===screen));
+if(screen==='home')home();else if(screen==='learn'||screen==='practice')catalog();else if(screen==='lesson')lesson();else if(screen==='quiz')quizPage();else if(screen==='result')resultPage();else if(screen==='progress')progress();
+}
+function home(){
+app.innerHTML='<section class="hero"><div class="eyebrow">SKILLUP IMO · COHORT 5</div><h1>Your next step starts with practice.</h1><p>Friendly lessons and practice questions to help you feel ready. Learn at your pace.</p><div class="hero-actions"><button class="btn btn-primary" data-go="practice">Start practising →</button><button class="btn btn-ghost" data-go="learn">Explore lessons</button></div></section><div class="stats"><div class="stat"><strong>'+(data.attempts||0)+'</strong><span>Attempts</span></div><div class="stat"><strong>'+(data.points||0)+'</strong><span>Practice points</span></div><div class="stat"><strong>13</strong><span>Learning tracks</span></div></div><div class="notice">Independent study tool, not the official SkillUp Imo portal. Questions are original practice material, not official or verified past questions. Never enter NIN, IMSSBN, passwords or OTPs here.</div><div class="section-title"><h2>Choose your learning track</h2></div><div class="course-grid">'+tracks.map(t=>'<article class="course-card" data-track="'+t[0]+'"><div class="icon">'+t[2]+'</div><h3>'+t[1]+'</h3><p>'+t[3]+'</p></article>').join('')+'</div>';
+}
+function catalog(){app.innerHTML='<button class="back" data-go="home">← Home</button><div class="section-title"><h2>'+(screen==='learn'?'Short lessons':'Choose a practice track')+'</h2><span class="muted">20 questions each</span></div><div class="course-grid">'+tracks.map(t=>'<article class="course-card" data-track="'+t[0]+'"><div class="icon">'+t[2]+'</div><h3>'+t[1]+'</h3><p>'+t[3]+'</p><small class="muted">Best score: '+((data[t[0]]||{}).best||0)+'/20</small></article>').join('')+'</div>'}
+function lesson(){app.innerHTML='<button class="back" data-go="learn">← All lessons</button><section class="card"><div class="icon">'+course[2]+'</div><h2>'+course[1]+'</h2><div class="lesson-box">'+course[3]+'</div><p class="muted">Read each question carefully. Eliminate answers that do not fit, then review the explanation after practice.</p><button class="btn btn-solid btn-block" data-start>Practise this track →</button></section>'}
+function start(){idx=0;answers={};seconds=600;exam=true;go('quiz');clock=setInterval(()=>{seconds--;let el=document.getElementById('timer');if(el)el.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');if(seconds<=0)finish()},1000)}
+function quizPage(){let q=Q[idx];app.innerHTML='<button class="back" data-go="practice">← Exit practice</button><div class="row"><strong>Question '+(idx+1)+' of 20</strong><span class="timer" id="timer">'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'</span></div><div class="progress-bar"><i style="width:'+((idx+1)*5)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+q[0]+'</h3><div class="answers">'+q[1].map((o,i)=>'<button class="answer '+(answers[idx]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+('ABCD'[i])+'</span>'+o+'</button>').join('')+'</div><div class="quiz-actions"><button class="btn btn-soft" data-prev '+(idx===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-next '+(answers[idx]===undefined?'disabled':'')+'>'+(idx===19?'Finish':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(answers).length+' of 20 answered</p>'}
+function finish(){clearInterval(clock);let score=Q.reduce((n,q,i)=>n+(answers[i]===q[2]?1:0),0);data[course[0]]=data[course[0]]||{best:0,attempts:0};data[course[0]].best=Math.max(data[course[0]].best,score);data[course[0]].attempts++;data.attempts=(data.attempts||0)+1;data.points=(data.points||0)+score*10;data.last={score,answers};persist();go('result')}
+function resultPage(){let score=(data.last||{}).score||0;app.innerHTML='<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>Well done for showing up!</h2><div class="result-score">'+score+'/20</div><h3>'+(score>=16?'Excellent work!':score>=10?'Good effort. Keep learning!':'Every attempt is progress.')+'</h3><p class="muted">You earned '+score*10+' practice points. Points are for learning only; they have no cash value or redemption.</p><button class="btn btn-solid btn-block" data-review>Review answers</button><button class="btn btn-soft btn-block" data-go="practice" style="margin-top:8px">Choose another track</button></section>'}
+function review(){app.innerHTML='<button class="back" data-go="result">← Back</button><h2>Answer review</h2>'+Q.map((q,i)=>'<section class="card" style="margin:10px 0"><strong>'+q[0]+'</strong><p class="muted">Your answer: '+(answers[i]===undefined?'Not answered':q[1][answers[i]])+'</p><p class="muted">Correct answer: <b>'+q[1][q[2]]+'</b></p><div class="lesson-box">'+q[3]+'</div></section>').join('')}
+function progress(){app.innerHTML='<div class="section-title"><h2>Your progress</h2></div><div class="stats"><div class="stat"><strong>'+(data.attempts||0)+'</strong><span>Attempts</span></div><div class="stat"><strong>'+(data.points||0)+'</strong><span>Points</span></div><div class="stat"><strong>'+tracks.filter(t=>((data[t[0]]||{}).best||0)>=16).length+'</strong><span>Tracks at 80%+</span></div></div><div class="card"><h3>Track performance</h3>'+tracks.map(t=>'<p>'+t[2]+' '+t[1]+' — '+((data[t[0]]||{}).best||0)+'/20 best</p><div class="progress-bar"><i style="width:'+(((data[t[0]]||{}).best||0)*5)+'%"></i></div>').join('')+'</div><p class="muted">Progress is stored in this browser on this device. Clearing browser data may erase it. There is no cloud sync or public leaderboard.</p><button class="btn btn-soft" data-reset>Reset progress</button>'}
+app.addEventListener('click',e=>{let b=e.target.closest('button,[data-track]');if(!b)return;if(b.dataset.go){go(b.dataset.go);return}if(b.dataset.track){course=tracks.find(t=>t[0]===b.dataset.track);go('lesson');return}if(b.hasAttribute('data-start')){start();return}if(b.dataset.answer!==undefined){answers[idx]=Number(b.dataset.answer);render();return}if(b.hasAttribute('data-prev')){idx=Math.max(0,idx-1);render();return}if(b.hasAttribute('data-next')){if(idx===19)finish();else{idx++;render()}return}if(b.hasAttribute('data-review')){review();return}if(b.hasAttribute('data-reset')&&confirm('Delete all progress saved on this device?')){data={};persist();go('progress')}});
+document.getElementById('bottomNav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
