@@ -1,11 +1,19 @@
 const COURSES = window.SKILLUP_COURSES || [];
+const ADVANCED_WORKBOOK_ITEMS = {
+ "ai-prompt":[8,9],"graphic-design":[6,8],"virtual-assistant":[6,7],
+ "drone-pilot":[7,8],"video-photo":[6,8],"computer-appreciation":[6,8],
+ "voice-acting":[5,9],"ai-content":[8,9],"digital-marketing":[7,8],
+ "data-analysis":[5,6,9],"cctv-engineer":[6,7,8],"phone-repairs":[5,8],
+ "clean-energy":[3,4,7,8]
+};
 for (const course of COURSES) {
  const imported = (window.SKILLUP_SPREADSHEET_BANK && window.SKILLUP_SPREADSHEET_BANK[course.id]) || [];
  const seen = new Set(course.questions.map(q => String(q[0]).trim().toLowerCase()));
- for (const q of imported) {
-  const key = String(q[0]).trim().toLowerCase();
+ for (let i=0;i<imported.length;i++) {
+  const q=imported[i], key=String(q[0]).trim().toLowerCase();
   if (!seen.has(key)) {
-   course.questions.push([...q, "Workbook core", "Course Fundamentals"]);
+   const level=(ADVANCED_WORKBOOK_ITEMS[course.id]||[]).includes(i)?"Advanced":"Course Fundamentals";
+   course.questions.push([...q, "Workbook core", level]);
    seen.add(key);
   }
  }
