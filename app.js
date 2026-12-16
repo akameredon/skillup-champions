@@ -1,11 +1,11 @@
 const COURSES = window.SKILLUP_COURSES || [];
 let progress = {};
-try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress") || "{}"); } catch {}
+try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress-v2") || "{}"); } catch {}
 let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false;
 const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function saveProgress(){ try { localStorage.setItem("skillup-champions-progress", JSON.stringify(progress)); } catch {} }
+function saveProgress(){ try { localStorage.setItem("skillup-champions-progress-v2", JSON.stringify(progress)); } catch {} }
 function go(view){ document.body.dataset.view = view; render(view); }
 function courseStats(id){ return progress[id] || {attempts:0,best:0,correct:0}; }
 function shell(content){ app.innerHTML = content + '<footer>SkillUp Champions is an independent learning and exam-preparation resource. It is not the official MDEEG portal and is not endorsed by the Ministry. Questions are original practice material, not official past questions. <a href="https://mdeeg.im.gov.ng/skill-up" target="_blank" rel="noopener">Official SkillUp portal</a> · <a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Official timetable PDF</a></footer>'; }
@@ -29,7 +29,7 @@ function home(){
 }
 function courseCard(c){
  const s=courseStats(c.id);
- return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best*20)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/5</small></article>';
+ return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best*5)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/5</small></article>';
 }
 function catalogue(view){
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
@@ -79,12 +79,12 @@ function resultPage(){
 }
 function reviewPage(){
  const r=progress.last,c=COURSES.find(x=>x.id===r.courseId);
- const qs=c.questions.filter(q=>q[5]===r.level);
+ const qs=activeQuestions.length===r.total?activeQuestions:c.questions;
  shell('<button class="back" data-view="result">← Results</button><h2>Answer review</h2>'+qs.map((q,i)=>'<section class="card" style="margin:10px 0"><div class="q-meta"><span>Question '+(i+1)+'</span><span class="topic-chip">'+(r.answers[i]===q[2]?'Correct':'Review this')+'</span></div><strong>'+escapeHTML(q[0])+'</strong><p class="muted">Your answer: '+(r.answers[i]===undefined?'Not answered':escapeHTML(q[1][r.answers[i]]))+'</p><p class="muted">Correct answer: <b>'+escapeHTML(q[1][q[2]])+'</b></p><div class="lesson-box">'+escapeHTML(q[3])+'</div></section>').join(""));
 }
 function dashboard(){
  const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
- shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=4).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/5</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best*20+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
+ shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=16).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/5</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best*5+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
 }
 function timetable(){
  const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
