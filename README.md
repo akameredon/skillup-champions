@@ -1,26 +1,37 @@
 # SkillUp Champions
 
-A lightweight, mobile-first independent exam-preparation PWA for SkillUp Imo Cohort 5.
+An independent, mobile-first learning and exam-preparation resource for SkillUp Imo Cohort 5.
+
+## Official programme references
+- Ministry of Digital Economy and E-Governance: https://mdeeg.im.gov.ng/
+- SkillUp programme portal: https://mdeeg.im.gov.ng/skill-up
+- Published Cohort 5 timetable: https://mdeeg.im.gov.ng/timetable.pdf
+
+SkillUp Champions is not the official MDEEG portal and is not endorsed by the Ministry. Official eligibility, candidate identity, assigned group and exam access must be checked through official channels.
+
+## Current learning build
+- All 13 Cohort 5 courses are represented separately using the published course names.
+- Each course has its own introductory lesson, topic outline, practical activity and five original starter questions.
+- Practice questions are tagged Beginner, Intermediate or Advanced. These are independent learning levels, not official programme categories.
+- Learners can complete a course-specific practice round, read explanations, review answers and see device-local progress.
+- An official timetable view reproduces the published course/date/time slots and links to the Ministry PDF.
+- A clear independent-resource notice appears in the learner experience.
+
+## Question-bank status
+This is an early, quality-focused starter bank: 65 questions total (5 per course). It is not the final 100-question-per-course target. Do not describe these questions as official past questions. Expand each course only with reviewed, defensible questions and explanations; do not pad the bank with generic duplicates.
+
+## Privacy and identity
+The app does not verify NIN, IMSSBN, candidate registration or exam eligibility. Do not request or store real NINs, IMSSBNs, passwords, OTPs or full phone numbers. Progress is stored locally in the current browser and is not cloud-synchronised.
+
+## Current limitations / next milestones
+- No cloud learner accounts or synchronisation.
+- No admin CMS, question approval workflow or import/export interface.
+- No 100-question bank per course yet.
+- No official exam delivery, candidate lookup or eligibility verification.
+- Further accessibility, offline and production browser QA is required before claiming full release readiness.
 
 ## Run locally
-Open `index.html` in a browser. For install/offline support, serve the folder over HTTPS or localhost (for example `python3 -m http.server 8080`).
-
-## Current MVP
-- 13 Cohort 5 course tracks
-- 20 original starter practice questions per course (10 general digital-literacy questions + 10 course-specific questions)
-- Simple course onboarding, lesson overview, untimed practice, 20-question timed simulation, answer review, local progress and badges
-- Offline app-shell caching and local browser persistence
-- Official timetable reference and explicit separation between official facts and the user-shared 20-question/10-minute briefing
-
-## Important limitations
-- This is not the official SkillUp Imo portal and does not verify NIN, IMSSBN or candidate registration.
-- Questions are original study questions, not verified past papers or official exam questions.
-- Each course currently has one full 20-question round. Five non-repeating rounds require at least 100 unique questions per course; the additional rounds are not falsely represented as available.
-- Progress is stored on the current device. There is no cloud account sync, admin CMS or live leaderboard in this static MVP yet.
-- Timetable is based on the Ministry PDF at https://mdeeg.im.gov.ng/timetable.pdf; candidates must follow their assigned group and official portal instructions.
+Open `index.html` in a browser. For service-worker/offline testing, serve the folder over HTTPS or localhost (for example `python3 -m http.server 8080`).
 
 ## Deploy
-This is a static site. It can be deployed to Vercel with the project root as the output directory and no build command.
-
-## Note on app.js
-The full `app.js` (with all courses and the complete question bank) is available in the source MVP zip. The version currently in the repo is a minimal shell; replace it with the full file from the zip for the complete experience.
+Static site; Vercel project root is the repository root with no build step required.
