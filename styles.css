@@ -9,3 +9,5 @@
 
 /* Cohort 5 curriculum and timetable components */
 .level-list{display:grid;gap:10px;margin:18px 0}.level-list .answer{width:100%;text-align:left}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}th,td{text-align:left;vertical-align:top;padding:10px 9px;border-bottom:1px solid var(--line)}th{font-weight:800;color:var(--deep);background:#f7f4ff}td{color:var(--ink)}footer a{color:var(--purple);font-weight:700}footer{max-width:850px;margin:0 auto}
+
+.timer-strip{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;padding:12px 15px;border-radius:14px;background:#f0ebff;color:var(--deep);font-size:12px;font-weight:800;letter-spacing:.04em}.timer-strip strong{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:0}.timer-strip strong{color:var(--purple)}
