@@ -1,7 +1,7 @@
 const COURSES = window.SKILLUP_COURSES || [];
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress") || "{}"); } catch {}
-let activeCourse = null, activeLevel = "Beginner", questionIndex = 0, selectedAnswers = {}, activeQuestions = [];
+let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false;
 const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -36,7 +36,7 @@ function catalogue(view){
 }
 function coursePage(){
  const c=activeCourse; if(!c){go("learn");return;}
- shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Starter questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/5</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Start practice</button></section>');
+ shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Starter questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/5</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Start 20-question timed drill</button></section>');
 }
 function lessonPage(){
  const c=activeCourse;
@@ -44,19 +44,24 @@ function lessonPage(){
 }
 function levelPage(){
  const c=activeCourse;
- shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><h2>Choose your practice level</h2><p class="muted">These are learning difficulty settings, not official MDEEG exam categories.</p><div class="level-list">'+["Beginner","Intermediate","Advanced"].map((l,i)=>'<button class="answer" data-level="'+l+'"><span class="letter">'+(i+1)+'</span><span><strong>'+l+'</strong><br><small class="muted">'+({Beginner:"Build your foundations",Intermediate:"Apply what you know",Advanced:"Think through more complex situations"}[l])+'</small></span></button>').join("")+'</div><p class="muted" id="levelCount"></p></section>');
- const el=document.getElementById("levelCount");
- if(el) el.textContent=c.questions.length+" original starter questions available across all levels.";
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">REPORTED-FORMAT PRACTICE</div><h2>20 questions · 10 minutes</h2><p class="muted">This independent timed drill is designed around the reported format: 20 multiple-choice questions in 10 minutes. It is practice, not the official exam system.</p><div class="stats"><div class="stat"><strong>05</strong><span>Digital literacy</span></div><div class="stat"><strong>05</strong><span>Logical reasoning</span></div><div class="stat"><strong>10</strong><span>Course fundamentals</span></div></div><ul class="muted"><li>One answer per question.</li><li>Submit once at the end, or the drill submits automatically when time runs out.</li><li>After submission, answers are locked and you can review explanations.</li><li>This is a practice-round rule, not confirmation of the live exam rules.</li></ul><div class="notice">The Ministry's public exam notice confirms that candidates must be registered, have verified NIN and write only during their assigned time. It does not publish the question count, duration or pass mark on the pages checked. No official cut-off is assumed here.</div><p class="muted">Available for this course: '+c.questions.length+' questions in the drill pool.</p><button class="btn btn-solid btn-block" data-action="start-exam">Begin timed drill</button></section>');
 }
-function startPractice(level){
- activeLevel=level;
- activeQuestions=activeCourse.questions.filter(q=>q[5]===level);
- if(!activeQuestions.length){toast("No questions are available at this level yet.");return;}
- questionIndex=0;selectedAnswers={};go("quiz");
+function startPractice(){
+ if(examTimer) clearInterval(examTimer);
+ activeLevel="Timed practice";activeQuestions=[...activeCourse.questions];questionIndex=0;selectedAnswers={};remainingSeconds=600;roundSubmitted=false;
+ go("quiz");
+ examTimer=setInterval(()=>{
+   if(roundSubmitted){clearInterval(examTimer);return;}
+   remainingSeconds=Math.max(0,remainingSeconds-1);
+   const timer=document.getElementById("timer");
+   if(timer) timer.textContent=formatTime(remainingSeconds);
+   if(remainingSeconds<=0) finishRound(true);
+ },1000);
 }
+function formatTime(seconds){return Math.floor(seconds/60).toString().padStart(2,"0")+":"+Math.floor(seconds%60).toString().padStart(2,"0");}
 function quizPage(){
  const q=activeQuestions[questionIndex], count=activeQuestions.length;
- shell('<button class="back" data-action="course">← Exit practice</button><div class="row"><strong>'+escapeHTML(activeCourse.name)+'</strong><span class="topic-chip">'+activeLevel+'</span></div><div class="row" style="margin-top:12px"><span class="muted">Question '+(questionIndex+1)+' of '+count+'</span><span class="muted">Starter practice</span></div><div class="progress-bar"><i style="width:'+((questionIndex+1)/count*100)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+escapeHTML(q[0])+'</h3><div class="answers">'+q[1].map((a,i)=>'<button class="answer '+(selectedAnswers[questionIndex]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+("ABCD"[i])+'</span>'+escapeHTML(a)+'</button>').join("")+'</div><div class="quiz-actions"><button class="btn btn-soft" data-action="previous" '+(questionIndex===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-action="next" '+(selectedAnswers[questionIndex]===undefined?'disabled':'')+'>'+(questionIndex===count-1?'Finish round':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(selectedAnswers).length+' of '+count+' answered</p>');
+ shell('<button class="back" data-action="exit-exam">← Exit drill</button><div class="row"><strong>'+escapeHTML(activeCourse.name)+'</strong><span class="topic-chip">'+escapeHTML(q[5]||"Course Fundamentals")+'</span></div><div class="timer-strip"><span>QUESTION '+(questionIndex+1)+' OF '+count+'</span><strong id="timer">'+formatTime(remainingSeconds)+'</strong></div><div class="progress-bar"><i style="width:'+((questionIndex+1)/count*100)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+escapeHTML(q[0])+'</h3><div class="answers">'+q[1].map((a,i)=>'<button class="answer '+(selectedAnswers[questionIndex]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+("ABCD"[i])+'</span>'+escapeHTML(a)+'</button>').join("")+'</div><div class="quiz-actions"><button class="btn btn-soft" data-action="previous" '+(questionIndex===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-action="next" '+(selectedAnswers[questionIndex]===undefined?'disabled':'')+'>'+(questionIndex===count-1?'Submit final answers':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(selectedAnswers).length+' of '+count+' answered · '+Math.max(0,Math.ceil(remainingSeconds/30))+' half-minute intervals remaining</p>');
 }
 function finishRound(){
  const total=activeQuestions.length;
@@ -64,13 +69,13 @@ function finishRound(){
  const stats=courseStats(activeCourse.id);
  stats.attempts++;stats.best=Math.max(stats.best,correct);stats.correct=(stats.correct||0)+correct;
  progress[activeCourse.id]=stats;
- progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},total,correct};
+ progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},total,correct,autoSubmitted,submittedAt:new Date().toISOString()};
  saveProgress();go("result");
 }
 function resultPage(){
  const r=progress.last;if(!r){go("home");return;}
  const c=COURSES.find(x=>x.id===r.courseId);
- shell('<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>'+escapeHTML(c.name)+'</h2><div class="result-score">'+r.correct+'/'+r.total+'</div><h3>'+(r.correct===r.total?'Excellent work!':r.correct>=Math.ceil(r.total*.6)?'Good progress. Keep practising.':'Keep learning—review the explanations and try again.')+'</h3><p class="muted">Level: '+r.level+'. This score is for independent practice only; it is not an official exam result.</p><button class="btn btn-solid btn-block" data-action="review">Review answers and explanations</button><button class="btn btn-soft btn-block" style="margin-top:9px" data-action="course">Back to course</button></section>');
+ shell('<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>'+escapeHTML(c.name)+'</h2><div class="result-score">'+r.correct+'/'+r.total+'</div><h3>'+(r.correct===r.total?'Excellent work!':r.correct>=Math.ceil(r.total*.6)?'Good progress. Keep practising.':'Keep learning—review the explanations and try again.')+'</h3><p class="muted">Format: '+r.level+'. '+(r.autoSubmitted?'The timer reached zero and the drill submitted automatically.':'You submitted your answers once.')+' This is not an official exam result or pass/fail decision.</p><button class="btn btn-solid btn-block" data-action="review">Review answers and explanations</button><button class="btn btn-soft btn-block" style="margin-top:9px" data-action="course">Back to course</button></section>');
 }
 function reviewPage(){
  const r=progress.last,c=COURSES.find(x=>x.id===r.courseId);
@@ -90,14 +95,14 @@ app.addEventListener("click",e=>{
  const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
  const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);go("course");return;}
  const level=e.target.closest("[data-level]");if(level){startPractice(level.dataset.level);return;}
- const answer=e.target.closest("[data-answer]");if(answer){selectedAnswers[questionIndex]=Number(answer.dataset.answer);quizPage();return;}
+ const answer=e.target.closest("[data-answer]");if(answer){if(!roundSubmitted){selectedAnswers[questionIndex]=Number(answer.dataset.answer);quizPage();}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  switch(action.dataset.action){
  case "lesson":go("lesson");break;
  case "course":go("course");break;
- case "choose-level":levelPage();break;
- case "previous":questionIndex=Math.max(0,questionIndex-1);quizPage();break;
- case "next":if(questionIndex===activeQuestions.length-1)finishRound();else{questionIndex++;quizPage();}break;
+ case "choose-level":levelPage();break;\n case "start-exam":startPractice();break;\n case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
+ case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
+ case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
  case "review":reviewPage();break;
  case "reset":if(confirm("Delete all SkillUp Champions progress saved in this browser?")){progress={};saveProgress();go("progress");}break;
  }
