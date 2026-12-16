@@ -39,3 +39,15 @@ A release is not called complete until every applicable gate is passed. A Vercel
 ## Release rule
 
 Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run this checklist after each import or significant UI change.
+
+ 
+## Original Video & Photo source integration
+
+- The supplied `dullard-tutor.html` contains 100 original question/answer pairs across 17 topic categories.
+- All 100 source entries are preserved in `video-photo-source.js`; one pair has very similar wording, but neither entry is removed.
+- The source is a short-answer study bank. It does not provide four-option distractors or explanations, so the new source-study mode reveals the supplied answer rather than inventing options or grading unsupported paraphrases.
+- Video & Photo Editing course page links to a separate source-study flow; the existing timed MCQ bank remains unchanged.
+- Source-study features: topic filter, reveal/hide answer, read-aloud, mark known/review, local progress persistence, and larger text.
+- A persistent header switch lets learners choose the existing SkillUp theme or the supplied plum-and-gold palette.
+- Static QA: app and bank JavaScript syntax parsed; 100 unique IDs; 100 question/answer records; 17 categories; source bank loads before app; service worker v7 caches the new file.
+- Production deployment READY; production HTML and source-bank asset returned HTTP 200. Full interactive browser, device and assistive-technology acceptance still required.
