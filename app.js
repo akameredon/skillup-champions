@@ -90,7 +90,9 @@ function speakSourceText(text){
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en";speechSynthesis.speak(u);
 }
 function moveSourceQuestion(delta){
- const items=sourceItems();sourceQuestionIndex=Math.max(0,Math.min(items.length-1,sourceQuestionIndex+delta));sourceRevealed=false;sourceStudyPage();
+ const items=sourceItems();
+ if(delta>0&&sourceQuestionIndex>=items.length-1){sourceQuestionIndex=0;sourceRevealed=false;sourceStudyPage();toast("You reached the end of this topic. The questions are ready to review again.");return;}
+ sourceQuestionIndex=Math.max(0,Math.min(items.length-1,sourceQuestionIndex+delta));sourceRevealed=false;sourceStudyPage();
 }
 
 function questionDifficulty(q){
@@ -169,6 +171,11 @@ function timetable(){
  const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>Official Cohort 5 exam timetable</h2></div><div class="notice">Times shown are West Africa Time (WAT). This is a transcription of the published timetable. Check your own official assignment and group; do not infer your exam slot from this page.</div><div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time (WAT)</th><th>Course</th><th>Group</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+escapeHTML(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="muted">The timetable does not verify individual candidate eligibility or assignment.</p><a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Open official MDEEG timetable PDF ↗</a></div>');
 }
+const TEXT_SIZE_KEY="skillup-champions-text-size-v1";
+function applyTextSize(big){document.body.classList.toggle("big-text",!!big);const b=document.getElementById("textSizeToggle");if(b){b.textContent=big?"A−":"A+";b.setAttribute("aria-pressed",big?"true":"false");}}
+let savedTextSize=false;try{savedTextSize=localStorage.getItem(TEXT_SIZE_KEY)==="1";}catch{}
+applyTextSize(savedTextSize);
+document.getElementById("textSizeToggle").addEventListener("click",()=>{const next=!document.body.classList.contains("big-text");applyTextSize(next);try{localStorage.setItem(TEXT_SIZE_KEY,next?"1":"0");}catch{}});
 const THEME_KEY="skillup-champions-theme-v1";
 function applyTheme(theme){document.body.dataset.theme=theme==="plum"?"plum":"classic";const b=document.getElementById("themeToggle");if(b){b.textContent=theme==="plum"?"◐ Plum & gold":"◐ Classic";b.setAttribute("aria-pressed",theme==="plum"?"true":"false");}}
 let savedTheme="classic";try{savedTheme=localStorage.getItem(THEME_KEY)||"classic";}catch{}
