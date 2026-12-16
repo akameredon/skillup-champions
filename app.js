@@ -69,17 +69,17 @@ function finishRound(){
  const stats=courseStats(activeCourse.id);
  stats.attempts++;stats.best=Math.max(stats.best,correct);stats.correct=(stats.correct||0)+correct;
  progress[activeCourse.id]=stats;
- progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},total,correct,autoSubmitted,submittedAt:new Date().toISOString()};
+ progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},questions:activeQuestions,total,correct,autoSubmitted,submittedAt:new Date().toISOString()};
  saveProgress();go("result");
 }
 function resultPage(){
  const r=progress.last;if(!r){go("home");return;}
  const c=COURSES.find(x=>x.id===r.courseId);
- shell('<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>'+escapeHTML(c.name)+'</h2><div class="result-score">'+r.correct+'/'+r.total+'</div><h3>'+(r.correct===r.total?'Excellent work!':r.correct>=Math.ceil(r.total*.6)?'Good progress. Keep practising.':'Keep learning—review the explanations and try again.')+'</h3><p class="muted">Format: '+r.level+'. '+(r.autoSubmitted?'The timer reached zero and the drill submitted automatically.':'You submitted your answers once.')+' This is not an official exam result or pass/fail decision.</p><button class="btn btn-solid btn-block" data-action="review">Review answers and explanations</button><button class="btn btn-soft btn-block" style="margin-top:9px" data-action="course">Back to course</button></section>');
+ shell('<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>'+escapeHTML(c.name)+'</h2><div class="result-score">'+r.correct+'/'+r.total+'</div><h3>'+(r.correct===r.total?'Excellent work!':r.correct>=Math.ceil(r.total*.6)?'Good progress. Keep practising.':'Keep learning—review the explanations and try again.')+'</h3><p class="muted">Format: '+r.level+'. '+(r.autoSubmitted?'The drill was submitted automatically when the timer expired or you exited.':'You submitted your answers once.')+' This is not an official exam result or pass/fail decision.</p><button class="btn btn-solid btn-block" data-action="review">Review answers and explanations</button><button class="btn btn-soft btn-block" style="margin-top:9px" data-action="course">Back to course</button></section>');
 }
 function reviewPage(){
  const r=progress.last,c=COURSES.find(x=>x.id===r.courseId);
- const qs=activeQuestions.length===r.total?activeQuestions:c.questions;
+ const qs=r.questions||c.questions;
  shell('<button class="back" data-view="result">← Results</button><h2>Answer review</h2>'+qs.map((q,i)=>'<section class="card" style="margin:10px 0"><div class="q-meta"><span>Question '+(i+1)+'</span><span class="topic-chip">'+(r.answers[i]===q[2]?'Correct':'Review this')+'</span></div><strong>'+escapeHTML(q[0])+'</strong><p class="muted">Your answer: '+(r.answers[i]===undefined?'Not answered':escapeHTML(q[1][r.answers[i]]))+'</p><p class="muted">Correct answer: <b>'+escapeHTML(q[1][q[2]])+'</b></p><div class="lesson-box">'+escapeHTML(q[3])+'</div></section>').join(""));
 }
 function dashboard(){
