@@ -2,7 +2,7 @@ const tracks=[
 ['ai','Artificial Intelligence','🤖','AI performs tasks that normally need human intelligence. Prompts are instructions. Give context and verify outputs.'],
 ['web','Software & Web Development','💻','HTML structures web pages, CSS styles them and JavaScript adds interaction. Test code and save versions.'],
 ['cyber','Cybersecurity','🛡️','Protect devices and information with unique passwords, MFA, updates and backups. Beware phishing.'],
-['data','Data Analytics','📊','Collect relevant data, clean errors, analyse patterns and communicate findings.'],
+['data','Data Analysis','📊','Collect relevant data, clean errors, analyse patterns and communicate findings.'],
 ['marketing','Digital Marketing','📣','Define your audience and goal, choose channels and measure results.'],
 ['visual','Graphics Design (Visual Design)','🎨','Use visual hierarchy, readable contrast, consistent spacing and clear labels.'],
 ['ux','UI/UX Design','🧩','Understand users, map their tasks, create clear interfaces and test usability.'],
@@ -11,7 +11,7 @@ const tracks=[
 ['content','Content Creation','🎬','Plan useful content for an audience. Check facts and use original or licensed media.'],
 ['repair','Phone & Device Repairs','🔧','Diagnose faults, back up data and power down before repair. Never open a swollen battery.'],
 ['computer','Computer Appreciation','🖥️','Hardware is physical equipment; software is instructions. An operating system manages resources.'],
-['product','Product Design & UI/UX','🧩','Research users, define problems, prototype, test and improve.'],
+['product','Product Design','🧩','Research users, define problems, prototype, test and improve.'],
 ['freelance','Entrepreneurship & Freelancing','🚀','Define your service and agree on scope, price and deadlines in writing.']
 ];
 const Q=[
