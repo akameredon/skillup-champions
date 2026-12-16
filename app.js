@@ -1,72 +1,113 @@
-const tracks=[
-['ai','Artificial Intelligence','🤖','AI performs tasks that normally need human intelligence. Prompts are instructions. Give context and verify outputs.'],
-['web','Software & Web Development','💻','HTML structures web pages, CSS styles them and JavaScript adds interaction. Test code and save versions.'],
-['cyber','Cybersecurity','🛡️','Protect devices and information with unique passwords, MFA, updates and backups. Beware phishing.'],
-['data','Data Analysis','📊','Collect relevant data, clean errors, analyse patterns and communicate findings.'],
-['marketing','Digital Marketing','📣','Define your audience and goal, choose channels and measure results.'],
-['visual','Graphics Design (Visual Design)','🎨','Use visual hierarchy, readable contrast, consistent spacing and clear labels.'],
-['ux','UI/UX Design','🧩','Understand users, map their tasks, create clear interfaces and test usability.'],
-['blockchain','Blockchain & Fintech','🔗','A blockchain is a shared linked digital record. Protect private keys and verify addresses.'],
-['cloud','Cloud Computing & IoT','☁️','Cloud services run over networks. Secure connected devices with updates and strong passwords.'],
-['content','Content Creation','🎬','Plan useful content for an audience. Check facts and use original or licensed media.'],
-['repair','Phone & Device Repairs','🔧','Diagnose faults, back up data and power down before repair. Never open a swollen battery.'],
-['computer','Computer Appreciation','🖥️','Hardware is physical equipment; software is instructions. An operating system manages resources.'],
-['product','Product Design','🧩','Research users, define problems, prototype, test and improve.'],
-['freelance','Entrepreneurship & Freelancing','🚀','Define your service and agree on scope, price and deadlines in writing.']
-];
-const Q=[
-['Which device is mainly used to enter text?',['Monitor','Keyboard','Speaker','Projector'],1,'A keyboard is an input device.'],
-['What does CPU stand for?',['Central Processing Unit','Computer Personal Utility','Central Program User','Control Power Unit'],0,'CPU means Central Processing Unit.'],
-['Which is an operating system?',['Chrome','Word','Windows','YouTube'],2,'Windows manages computer resources.'],
-['An unknown email asks for your password. What should you do?',['Reply','Click its link','Ignore and report it','Forward it'],2,'Never share passwords through unexpected messages.'],
-['Which extension is used for PDF files?',['.mp3','.pdf','.jpg','.exe'],1,'PDF documents use the .pdf extension.'],
-['Which is a strong password?',['12345678','Your name','A long unique passphrase','password'],2,'Use long, unique passwords.'],
-['Which is an input device?',['Printer','Monitor','Mouse','Speaker'],2,'A mouse sends user actions to a computer.'],
-['Before installing an app, you should…',['Check its source and permissions','Share your PIN','Disable security','Ignore warnings'],0,'Use trusted sources and review permissions.'],
-['The internet allows devices to…',['Exchange information','Only print','Only play music','Replace electricity'],0,'The internet connects networks.'],
-['Why back up important files?',['Make them larger','Recover lost or damaged files','Hide them','Slow the computer'],1,'Backups provide another copy.'],
-['What is phishing?',['A trick to steal information','A backup method','A screen protector','A safe update'],0,'Phishing tricks people into revealing information.'],
-['What does MFA add to account security?',['An extra verification step','A bigger screen','More storage','A faster keyboard'],0,'Multi-factor authentication adds another check.'],
-['What does HTML mainly define?',['Web page structure','Battery power','Network speed','Image compression'],0,'HTML structures web pages.'],
-['What does CSS control?',['Web page styling','Database passwords','Computer hardware','Internet billing'],0,'CSS controls presentation.'],
-['What is an algorithm?',['A step-by-step procedure','A computer brand','A photo format','A cable type'],0,'An algorithm is a defined sequence of steps.'],
-['What is data cleaning?',['Correcting inaccurate records','Deleting every row','Changing the computer','Printing a report'],0,'Cleaning improves data quality.'],
-['Which chart is useful for comparing categories?',['Bar chart','Password chart','Cable chart','Folder chart'],0,'Bar charts compare categories.'],
-['What is a target audience?',['People a campaign aims to reach','A computer screen','A payment password','A file format'],0,'A target audience is the intended group.'],
-['What is a prototype?',['An early model used to test an idea','A final invoice','A password','A computer virus'],0,'Prototypes help test ideas early.'],
-['What should a freelancer agree before work begins?',['Scope, price and deadline','Only a nickname','Nothing in writing','A personal password'],0,'Clear written terms prevent misunderstandings.']
-];
-let data={};try{data=JSON.parse(localStorage.getItem('skillup-champions-progress')||'{}')}catch(e){}
-let course=null,idx=0,answers={},seconds=600,clock=null,screen='accessNin',exam=false;
-let candidateNin='',candidateNinMasked='',candidatePhoneLast4='';
-const app=document.getElementById('app'),toast=document.getElementById('toast');
-function persist(){try{localStorage.setItem('skillup-champions-progress',JSON.stringify(data))}catch(e){}}
-function go(v){clearInterval(clock);screen=v;render()}
-function render(){
-const access=['accessNin','accessPhone','examDetails'].includes(screen);document.querySelector('.topbar').classList.toggle('hide',access);document.getElementById('bottomNav').classList.toggle('hide',access);
-document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===screen));
-if(screen==='accessNin')ninPage();else if(screen==='accessPhone')phonePage();else if(screen==='examDetails')examDetailsPage();else if(screen==='home')home();else if(screen==='learn'||screen==='practice')catalog();else if(screen==='lesson')lesson();else if(screen==='quiz')quizPage();else if(screen==='result')resultPage();else if(screen==='progress')progress();
+const COURSES = window.SKILLUP_COURSES || [];
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress") || "{}"); } catch {}
+let activeCourse = null, activeLevel = "Beginner", questionIndex = 0, selectedAnswers = {}, activeQuestions = [];
+const app = document.getElementById("app");
+const appTitle = "SkillUp Champions";
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function saveProgress(){ try { localStorage.setItem("skillup-champions-progress", JSON.stringify(progress)); } catch {} }
+function go(view){ document.body.dataset.view = view; render(view); }
+function courseStats(id){ return progress[id] || {attempts:0,best:0,correct:0}; }
+function shell(content){ app.innerHTML = content + '<footer>SkillUp Champions is an independent learning and exam-preparation resource. It is not the official MDEEG portal and is not endorsed by the Ministry. Questions are original practice material, not official past questions. <a href="https://mdeeg.im.gov.ng/skill-up" target="_blank" rel="noopener">Official SkillUp portal</a> · <a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Official timetable PDF</a></footer>'; }
+function render(view="home"){
+ document.querySelector(".topbar").classList.remove("hide");
+ document.getElementById("bottomNav").classList.remove("hide");
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="home") home();
+ else if(view==="learn"||view==="practice") catalogue(view);
+ else if(view==="progress") dashboard();
+ else if(view==="timetable") timetable();
+ else if(view==="course") coursePage();
+ else if(view==="lesson") lessonPage();
+ else if(view==="quiz") quizPage();
+ else if(view==="result") resultPage();
 }
-
-function officialHeader(){return '<div class="official-brand"><img src="https://mdeeg.im.gov.ng/_next/image?url=%2Flogo.png&w=128&q=75" alt="MDEEG logo" onerror="this.style.display=\'none\'"><div><strong>SKILLUP IMO COHORT 5</strong><span>Pre-admission Exam</span></div></div><div class="simulation-label">INDEPENDENT LEARNING SIMULATION · NOT THE OFFICIAL PORTAL</div>'}
-function rulesMarkup(){return '<section class="official-rules"><h3>Exam rules</h3><ul><li>You must be registered for SkillUp Cohort 5.</li><li>Your NIN is verified before the official exam.</li><li>The exam is available only on your assigned day and time.</li><li>Pay attention to all instructions before starting.</li></ul></section><p class="simulation-note">This is an independent practice simulation. It is not connected to MDEEG or any government verification service. Do not enter real identity or phone information.</p>'}
-function ninPage(){app.innerHTML='<div class="official-shell">'+officialHeader()+'<section class="official-card"><h1>Confirm your identity</h1><p class="official-lead">Before you can access the exam, confirm your identity with your NIN.</p><label for="simNin">National Identification Number (NIN)</label><input id="simNin" class="official-input" type="text" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Enter any 11 digits" value="'+candidateNin.replace(/</g,'')+'"><div class="field-help">For this simulation only: enter any 11 digits. Nothing is verified or sent.</div><div class="digit-count" id="ninCount">'+candidateNin.length+'/11</div><button class="btn btn-solid btn-block" id="ninContinue" '+(candidateNin.length===11?'':'disabled')+'>Continue</button></section>'+rulesMarkup()+'</div>'}
-function phonePage(){app.innerHTML='<div class="official-shell">'+officialHeader()+'<section class="official-card"><div class="masked-id">'+candidateNinMasked+'</div><button class="text-link" id="changeNin">Change NIN</button><h1>Confirm your phone number</h1><p class="official-lead">Enter the last 4 digits of the phone number used for registration.</p><label for="simPhone">Last 4 digits of phone number</label><input id="simPhone" class="official-input" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="e.g. 4567" value="'+candidatePhoneLast4+'"><div class="field-help">Example: 0803 123 4567 → 4567. Use any 4 digits for this simulation.</div><button class="btn btn-solid btn-block" id="phoneContinue" '+(candidatePhoneLast4.length===4?'':'disabled')+'>View My Exam Details</button></section>'+rulesMarkup()+'</div>'}
-function examDetailsPage(){app.innerHTML='<div class="official-shell">'+officialHeader()+'<section class="official-card"><div class="masked-id">'+candidateNinMasked+'</div><button class="text-link" id="changeNin">Not you? Start again</button><h1>Your exam details</h1><div class="detail-row"><span>Course</span><strong>Data Analysis</strong></div><div class="detail-row"><span>Group</span><strong>No group for this course</strong></div><div class="detail-row"><span>Exam day and time</span><strong>Monday 21 December<br>Morning · 9:00 AM to 12:00 PM</strong></div><div class="exam-status"><strong>Your exam is not today</strong><p>Your exam holds on Monday 21 December, 9:00 AM to 12:00 PM. Please come back to this page on that day.</p></div><button class="btn btn-solid btn-block" id="enterPractice">Enter Exam</button><p class="field-help">In this learning simulation, this button opens practice questions. It does not open or submit an official exam.</p></section>'+rulesMarkup()+'</div>'}
-
 function home(){
-app.innerHTML='<section class="hero"><div class="eyebrow">SKILLUP IMO · COHORT 5</div><h1>Your next step starts with practice.</h1><p>Friendly lessons and practice questions to help you feel ready. Learn at your pace.</p><div class="hero-actions"><button class="btn btn-primary" data-go="practice">Start practising →</button><button class="btn btn-ghost" data-go="learn">Explore lessons</button></div></section><div class="stats"><div class="stat"><strong>'+(data.attempts||0)+'</strong><span>Attempts</span></div><div class="stat"><strong>'+(data.points||0)+'</strong><span>Practice points</span></div><div class="stat"><strong>13</strong><span>Learning tracks</span></div></div><div class="notice">Independent study tool, not the official SkillUp Imo portal. Questions are original practice material, not official or verified past questions. Never enter NIN, IMSSBN, passwords or OTPs here.</div><div class="section-title"><h2>Choose your learning track</h2></div><div class="course-grid">'+tracks.map(t=>'<article class="course-card" data-track="'+t[0]+'"><div class="icon">'+t[2]+'</div><h3>'+t[1]+'</h3><p>'+t[3]+'</p></article>').join('')+'</div>';
+ const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
+ const best=Object.values(progress).reduce((n,p)=>n+(p.best||0),0);
+ shell('<section class="hero"><div class="eyebrow">SKILLUP IMO · COHORT 5</div><h1>Build skill. Build confidence.</h1><p>Learn the ideas behind your chosen course, practise with explanations and track your progress—one step at a time.</p><div class="hero-actions"><button class="btn btn-primary" data-view="learn">Explore 13 courses →</button><button class="btn btn-ghost" data-view="timetable">Exam timetable</button></div></section><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+best+'</strong><span>Best answers</span></div><div class="stat"><strong>13</strong><span>Cohort 5 courses</span></div></div><div class="notice"><strong>Independent learning resource.</strong> This is not the official MDEEG portal. It does not verify candidate registration or exam eligibility. Never enter your real NIN, IMSSBN, passwords or OTPs here.</div><div class="section-title"><h2>Choose your course</h2></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
 }
-function catalog(){app.innerHTML='<button class="back" data-go="home">← Home</button><div class="section-title"><h2>'+(screen==='learn'?'Short lessons':'Choose a practice track')+'</h2><span class="muted">20 questions each</span></div><div class="course-grid">'+tracks.map(t=>'<article class="course-card" data-track="'+t[0]+'"><div class="icon">'+t[2]+'</div><h3>'+t[1]+'</h3><p>'+t[3]+'</p><small class="muted">Best score: '+((data[t[0]]||{}).best||0)+'/20</small></article>').join('')+'</div>'}
-function lesson(){app.innerHTML='<button class="back" data-go="learn">← All lessons</button><section class="card"><div class="icon">'+course[2]+'</div><h2>'+course[1]+'</h2><div class="lesson-box">'+course[3]+'</div><p class="muted">Read each question carefully. Eliminate answers that do not fit, then review the explanation after practice.</p><button class="btn btn-solid btn-block" data-start data-timed="0">Untimed practice</button><button class="btn btn-primary btn-block" style="margin-top:8px" data-start data-timed="1">10-minute exam simulation</button></section>'}
-function start(timed){idx=0;answers={};seconds=600;exam=!!timed;go('quiz');if(exam)clock=setInterval(()=>{seconds--;let el=document.getElementById('timer');if(el)el.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');if(seconds<=0)finish()},1000)}
-function quizPage(){let q=Q[idx];app.innerHTML='<button class="back" data-go="practice">← Exit practice</button><div class="row"><strong>Question '+(idx+1)+' of 20</strong>'+(exam?'<span class="timer" id="timer">'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'</span>':'<span class="topic-chip">Untimed practice</span>')+'</div><div class="progress-bar"><i style="width:'+((idx+1)*5)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+q[0]+'</h3><div class="answers">'+q[1].map((o,i)=>'<button class="answer '+(answers[idx]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+('ABCD'[i])+'</span>'+o+'</button>').join('')+'</div><div class="quiz-actions"><button class="btn btn-soft" data-prev '+(idx===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-next '+(answers[idx]===undefined?'disabled':'')+'>'+(idx===19?'Finish':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(answers).length+' of 20 answered</p>'}
-function finish(){clearInterval(clock);let score=Q.reduce((n,q,i)=>n+(answers[i]===q[2]?1:0),0);data[course[0]]=data[course[0]]||{best:0,attempts:0};data[course[0]].best=Math.max(data[course[0]].best,score);data[course[0]].attempts++;data.attempts=(data.attempts||0)+1;data.points=(data.points||0)+score*10;data.last={score,answers};persist();go('result')}
-function resultPage(){let score=(data.last||{}).score||0;app.innerHTML='<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>Well done for showing up!</h2><div class="result-score">'+score+'/20</div><h3>'+(score>=16?'Excellent work!':score>=10?'Good effort. Keep learning!':'Every attempt is progress.')+'</h3><p class="muted">You earned '+score*10+' practice points. Points are for learning only; they have no cash value or redemption.</p><button class="btn btn-solid btn-block" data-review>Review answers</button><button class="btn btn-soft btn-block" data-go="practice" style="margin-top:8px">Choose another track</button></section>'}
-function review(){app.innerHTML='<button class="back" data-go="result">← Back</button><h2>Answer review</h2>'+Q.map((q,i)=>'<section class="card" style="margin:10px 0"><strong>'+q[0]+'</strong><p class="muted">Your answer: '+(answers[i]===undefined?'Not answered':q[1][answers[i]])+'</p><p class="muted">Correct answer: <b>'+q[1][q[2]]+'</b></p><div class="lesson-box">'+q[3]+'</div></section>').join('')}
-function progress(){app.innerHTML='<div class="section-title"><h2>Your progress</h2></div><div class="stats"><div class="stat"><strong>'+(data.attempts||0)+'</strong><span>Attempts</span></div><div class="stat"><strong>'+(data.points||0)+'</strong><span>Points</span></div><div class="stat"><strong>'+tracks.filter(t=>((data[t[0]]||{}).best||0)>=16).length+'</strong><span>Tracks at 80%+</span></div></div><div class="card"><h3>Track performance</h3>'+tracks.map(t=>'<p>'+t[2]+' '+t[1]+' — '+((data[t[0]]||{}).best||0)+'/20 best</p><div class="progress-bar"><i style="width:'+(((data[t[0]]||{}).best||0)*5)+'%"></i></div>').join('')+'</div><p class="muted">Progress is stored in this browser on this device. Clearing browser data may erase it. There is no cloud sync or public leaderboard.</p><button class="btn btn-soft" data-reset>Reset progress</button>'}
-app.addEventListener('input',e=>{if(e.target.id==='simNin'){candidateNin=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=candidateNin;document.getElementById('ninCount').textContent=candidateNin.length+'/11';document.getElementById('ninContinue').disabled=candidateNin.length!==11;}if(e.target.id==='simPhone'){candidatePhoneLast4=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=candidatePhoneLast4;document.getElementById('phoneContinue').disabled=candidatePhoneLast4.length!==4;}});
-app.addEventListener('click',e=>{let b=e.target.closest('button,[data-track]');if(!b)return;if(b.id==='ninContinue'){if(candidateNin.length!==11)return;candidateNinMasked=candidateNin.slice(0,3)+'••••• '+candidateNin.slice(-3);candidateNin='';go('accessPhone');return}if(b.id==='phoneContinue'){if(candidatePhoneLast4.length!==4)return;candidatePhoneLast4='';go('examDetails');return}if(b.id==='changeNin'){candidateNin='';candidatePhoneLast4='';candidateNinMasked='';go('accessNin');return}if(b.id==='enterPractice'){candidateNin='';candidatePhoneLast4='';course=tracks.find(t=>t[0]==='data');go('lesson');return}if(b.dataset.go){go(b.dataset.go);return}if(b.dataset.track){course=tracks.find(t=>t[0]===b.dataset.track);go('lesson');return}if(b.hasAttribute('data-start')){start(b.dataset.timed==='1');return}if(b.dataset.answer!==undefined){answers[idx]=Number(b.dataset.answer);render();return}if(b.hasAttribute('data-prev')){idx=Math.max(0,idx-1);render();return}if(b.hasAttribute('data-next')){if(idx===19)finish();else{idx++;render()}return}if(b.hasAttribute('data-review')){review();return}if(b.hasAttribute('data-reset')&&confirm('Delete all progress saved on this device?')){data={};persist();go('progress')}});
-document.getElementById('bottomNav').addEventListener('click',e=>{let b=e.target.closest('[data-view]');if(b)go(b.dataset.view)});
-if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-let speechActive=false;document.getElementById('soundToggle').addEventListener('click',()=>{if(!('speechSynthesis'in window)){alert('Read aloud is not supported by this browser.');return}if(speechActive){speechSynthesis.cancel();speechActive=false;document.getElementById('soundToggle').textContent='🔊';document.getElementById('soundToggle').setAttribute('aria-pressed','false');return}let txt=app.innerText||'';if(!txt.trim())return;let u=new SpeechSynthesisUtterance(txt);u.lang='en';u.onend=()=>{speechActive=false;document.getElementById('soundToggle').textContent='🔊';document.getElementById('soundToggle').setAttribute('aria-pressed','false')};u.onerror=u.onend;speechActive=true;document.getElementById('soundToggle').textContent='🔇';document.getElementById('soundToggle').setAttribute('aria-pressed','true');speechSynthesis.speak(u)});render();
+function courseCard(c){
+ const s=courseStats(c.id);
+ return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best*20)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/5</small></article>';
+}
+function catalogue(view){
+ shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
+}
+function coursePage(){
+ const c=activeCourse; if(!c){go("learn");return;}
+ shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Starter questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/5</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Start practice</button></section>');
+}
+function lessonPage(){
+ const c=activeCourse;
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">SHORT LESSON</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><h3>Core lesson</h3><div class="lesson-box">'+escapeHTML(c.lesson)+'</div><h3>Topics in this course</h3><div>'+c.topics.map(t=>'<span class="topic-chip">'+escapeHTML(t)+'</span>').join("")+'</div><h3 style="margin-top:18px">Try it in practice</h3><p class="muted">'+escapeHTML(c.practical)+'</p><button class="btn btn-solid btn-block" data-action="choose-level">Check my understanding</button></section>');
+}
+function levelPage(){
+ const c=activeCourse;
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><h2>Choose your practice level</h2><p class="muted">These are learning difficulty settings, not official MDEEG exam categories.</p><div class="level-list">'+["Beginner","Intermediate","Advanced"].map((l,i)=>'<button class="answer" data-level="'+l+'"><span class="letter">'+(i+1)+'</span><span><strong>'+l+'</strong><br><small class="muted">'+({Beginner:"Build your foundations",Intermediate:"Apply what you know",Advanced:"Think through more complex situations"}[l])+'</small></span></button>').join("")+'</div><p class="muted" id="levelCount"></p></section>');
+ const el=document.getElementById("levelCount");
+ if(el) el.textContent=c.questions.length+" original starter questions available across all levels.";
+}
+function startPractice(level){
+ activeLevel=level;
+ activeQuestions=activeCourse.questions.filter(q=>q[5]===level);
+ if(!activeQuestions.length){toast("No questions are available at this level yet.");return;}
+ questionIndex=0;selectedAnswers={};go("quiz");
+}
+function quizPage(){
+ const q=activeQuestions[questionIndex], count=activeQuestions.length;
+ shell('<button class="back" data-action="course">← Exit practice</button><div class="row"><strong>'+escapeHTML(activeCourse.name)+'</strong><span class="topic-chip">'+activeLevel+'</span></div><div class="row" style="margin-top:12px"><span class="muted">Question '+(questionIndex+1)+' of '+count+'</span><span class="muted">Starter practice</span></div><div class="progress-bar"><i style="width:'+((questionIndex+1)/count*100)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+escapeHTML(q[0])+'</h3><div class="answers">'+q[1].map((a,i)=>'<button class="answer '+(selectedAnswers[questionIndex]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+("ABCD"[i])+'</span>'+escapeHTML(a)+'</button>').join("")+'</div><div class="quiz-actions"><button class="btn btn-soft" data-action="previous" '+(questionIndex===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-action="next" '+(selectedAnswers[questionIndex]===undefined?'disabled':'')+'>'+(questionIndex===count-1?'Finish round':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(selectedAnswers).length+' of '+count+' answered</p>');
+}
+function finishRound(){
+ const total=activeQuestions.length;
+ const correct=activeQuestions.reduce((n,q,i)=>n+(selectedAnswers[i]===q[2]?1:0),0);
+ const stats=courseStats(activeCourse.id);
+ stats.attempts++;stats.best=Math.max(stats.best,correct);stats.correct=(stats.correct||0)+correct;
+ progress[activeCourse.id]=stats;
+ progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},total,correct};
+ saveProgress();go("result");
+}
+function resultPage(){
+ const r=progress.last;if(!r){go("home");return;}
+ const c=COURSES.find(x=>x.id===r.courseId);
+ shell('<section class="card" style="text-align:center"><div class="eyebrow" style="color:var(--purple)">PRACTICE COMPLETE</div><h2>'+escapeHTML(c.name)+'</h2><div class="result-score">'+r.correct+'/'+r.total+'</div><h3>'+(r.correct===r.total?'Excellent work!':r.correct>=Math.ceil(r.total*.6)?'Good progress. Keep practising.':'Keep learning—review the explanations and try again.')+'</h3><p class="muted">Level: '+r.level+'. This score is for independent practice only; it is not an official exam result.</p><button class="btn btn-solid btn-block" data-action="review">Review answers and explanations</button><button class="btn btn-soft btn-block" style="margin-top:9px" data-action="course">Back to course</button></section>');
+}
+function reviewPage(){
+ const r=progress.last,c=COURSES.find(x=>x.id===r.courseId);
+ const qs=c.questions.filter(q=>q[5]===r.level);
+ shell('<button class="back" data-view="result">← Results</button><h2>Answer review</h2>'+qs.map((q,i)=>'<section class="card" style="margin:10px 0"><div class="q-meta"><span>Question '+(i+1)+'</span><span class="topic-chip">'+(r.answers[i]===q[2]?'Correct':'Review this')+'</span></div><strong>'+escapeHTML(q[0])+'</strong><p class="muted">Your answer: '+(r.answers[i]===undefined?'Not answered':escapeHTML(q[1][r.answers[i]]))+'</p><p class="muted">Correct answer: <b>'+escapeHTML(q[1][q[2]])+'</b></p><div class="lesson-box">'+escapeHTML(q[3])+'</div></section>').join(""));
+}
+function dashboard(){
+ const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
+ shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=4).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/5</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best*20+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
+}
+function timetable(){
+ const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
+ shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>Official Cohort 5 exam timetable</h2></div><div class="notice">Times shown are West Africa Time (WAT). This is a transcription of the published timetable. Check your own official assignment and group; do not infer your exam slot from this page.</div><div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time (WAT)</th><th>Course</th><th>Group</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+escapeHTML(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="muted">The timetable does not verify individual candidate eligibility or assignment.</p><a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Open official MDEEG timetable PDF ↗</a></div>');
+}
+function toast(message){const t=document.getElementById("toast");if(!t)return;t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+app.addEventListener("click",e=>{
+ const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
+ const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);go("course");return;}
+ const level=e.target.closest("[data-level]");if(level){startPractice(level.dataset.level);return;}
+ const answer=e.target.closest("[data-answer]");if(answer){selectedAnswers[questionIndex]=Number(answer.dataset.answer);quizPage();return;}
+ const action=e.target.closest("[data-action]");if(!action)return;
+ switch(action.dataset.action){
+ case "lesson":go("lesson");break;
+ case "course":go("course");break;
+ case "choose-level":levelPage();break;
+ case "previous":questionIndex=Math.max(0,questionIndex-1);quizPage();break;
+ case "next":if(questionIndex===activeQuestions.length-1)finishRound();else{questionIndex++;quizPage();}break;
+ case "review":reviewPage();break;
+ case "reset":if(confirm("Delete all SkillUp Champions progress saved in this browser?")){progress={};saveProgress();go("progress");}break;
+ }
+});
+document.getElementById("bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)go(b.dataset.view);});
+document.getElementById("soundToggle").addEventListener("click",()=>{
+ if(!("speechSynthesis" in window)){toast("Read aloud is not supported in this browser.");return;}
+ if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+ const utterance=new SpeechSynthesisUtterance(app.innerText||"");
+ utterance.lang="en";speechSynthesis.speak(utterance);
+});
+if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+go("home");
