@@ -109,8 +109,8 @@ window.SKILLUP_COURSE_EXTRAS = {
 };
 for (const course of window.SKILLUP_COURSES) {
   const extras = window.SKILLUP_COURSE_EXTRAS[course.id] || [];
-  const literacy = window.SKILLUP_COMMON_QUESTIONS.literacy.map(q => [...q, "Digital Literacy"]);
-  const aptitude = window.SKILLUP_COMMON_QUESTIONS.aptitude.map(q => [...q, "Logical Reasoning & Aptitude"]);
+  const literacy = window.SKILLUP_COMMON_QUESTIONS.literacy.map(q => [...q, "Shared practice", "Digital Literacy"]);
+  const aptitude = window.SKILLUP_COMMON_QUESTIONS.aptitude.map(q => [...q, "Shared practice", "Logical Reasoning & Aptitude"]);
   const original = course.questions.map(q => [...q, q[5] || q[4] || "Course Fundamentals"]);
   course.questions = [...literacy, ...aptitude, ...original, ...extras.map(q => [...q, "Course Fundamentals"])];
 }
