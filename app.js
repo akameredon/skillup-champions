@@ -46,12 +46,15 @@ function levelPage(){
  const c=activeCourse;
  shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">REPORTED-FORMAT PRACTICE</div><h2>20 questions · 10 minutes</h2><p class="muted">This independent timed drill is designed around the reported format: 20 multiple-choice questions in 10 minutes. It is practice, not the official exam system.</p><div class="stats"><div class="stat"><strong>05</strong><span>Digital literacy</span></div><div class="stat"><strong>05</strong><span>Logical reasoning</span></div><div class="stat"><strong>10</strong><span>Course fundamentals</span></div></div><ul class="muted"><li>One answer per question.</li><li>Submit once at the end, or the drill submits automatically when time runs out.</li><li>After submission, answers are locked and you can review explanations.</li><li>This is a practice-round rule, not confirmation of the live exam rules.</li></ul><div class="notice">The Ministry's public exam notice confirms that candidates must be registered, have verified NIN and write only during their assigned time. It does not publish the question count, duration or pass mark on the pages checked. No official cut-off is assumed here.</div><p class="muted">Available for this course: '+c.questions.length+' questions in the drill pool.</p><button class="btn btn-solid btn-block" data-action="start-exam">Begin timed drill</button></section>');
 }
+function shuffleItems(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 function startPractice(){
  if(examTimer) clearInterval(examTimer);
- activeLevel="Timed practice";activeQuestions=[...activeCourse.questions];questionIndex=0;selectedAnswers={};remainingSeconds=600;roundSubmitted=false;
+ activeLevel="Timed practice";
+ activeQuestions=shuffleItems(activeCourse.questions).map(q=>{const choices=q[1].map((text,index)=>({text,correct:index===q[2]}));const mixed=shuffleItems(choices);return [q[0],mixed.map(x=>x.text),mixed.findIndex(x=>x.correct),q[3],q[4],q[5]];});
+ questionIndex=0;selectedAnswers={};remainingSeconds=600;roundSubmitted=false;
  go("quiz");
  examTimer=setInterval(()=>{
-   if(roundSubmitted){clearInterval(examTimer);return;}
+   if(roundSubmitted){clearInterval(examTimer);examTimer=null;return;}
    remainingSeconds=Math.max(0,remainingSeconds-1);
    const timer=document.getElementById("timer");
    if(timer) timer.textContent=formatTime(remainingSeconds);
@@ -63,7 +66,10 @@ function quizPage(){
  const q=activeQuestions[questionIndex], count=activeQuestions.length;
  shell('<button class="back" data-action="exit-exam">← Exit drill</button><div class="row"><strong>'+escapeHTML(activeCourse.name)+'</strong><span class="topic-chip">'+escapeHTML(q[5]||"Course Fundamentals")+'</span></div><div class="timer-strip"><span>QUESTION '+(questionIndex+1)+' OF '+count+'</span><strong id="timer">'+formatTime(remainingSeconds)+'</strong></div><div class="progress-bar"><i style="width:'+((questionIndex+1)/count*100)+'%"></i></div><section class="q-card" style="margin-top:16px"><h3>'+escapeHTML(q[0])+'</h3><div class="answers">'+q[1].map((a,i)=>'<button class="answer '+(selectedAnswers[questionIndex]===i?'selected':'')+'" data-answer="'+i+'"><span class="letter">'+("ABCD"[i])+'</span>'+escapeHTML(a)+'</button>').join("")+'</div><div class="quiz-actions"><button class="btn btn-soft" data-action="previous" '+(questionIndex===0?'disabled':'')+'>Previous</button><button class="btn btn-solid" data-action="next" '+(selectedAnswers[questionIndex]===undefined?'disabled':'')+'>'+(questionIndex===count-1?'Submit final answers':'Next →')+'</button></div></section><p class="muted" style="text-align:center">'+Object.keys(selectedAnswers).length+' of '+count+' answered · '+Math.max(0,Math.ceil(remainingSeconds/30))+' half-minute intervals remaining</p>');
 }
-function finishRound(){
+function finishRound(autoSubmitted=false){
+ if(roundSubmitted)return;
+ roundSubmitted=true;
+ if(examTimer){clearInterval(examTimer);examTimer=null;}
  const total=activeQuestions.length;
  const correct=activeQuestions.reduce((n,q,i)=>n+(selectedAnswers[i]===q[2]?1:0),0);
  const stats=courseStats(activeCourse.id);
