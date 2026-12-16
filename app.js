@@ -1,7 +1,18 @@
 const COURSES = window.SKILLUP_COURSES || [];
+for (const course of COURSES) {
+ const imported = (window.SKILLUP_SPREADSHEET_BANK && window.SKILLUP_SPREADSHEET_BANK[course.id]) || [];
+ const seen = new Set(course.questions.map(q => String(q[0]).trim().toLowerCase()));
+ for (const q of imported) {
+  const key = String(q[0]).trim().toLowerCase();
+  if (!seen.has(key)) {
+   course.questions.push([...q, "Workbook core", "Course Fundamentals"]);
+   seen.add(key);
+  }
+ }
+}
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress-v2") || "{}"); } catch {}
-let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false, practiceDifficulty = "all";
+let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false, practiceDifficulty = "all", selectedCount = 20;
 const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -53,19 +64,21 @@ function availableForDifficulty(){
  return practiceDifficulty==="all"?activeCourse.questions:activeCourse.questions.filter(q=>questionDifficulty(q)===practiceDifficulty);
 }
 function levelPage(){
- const c=activeCourse, pool=availableForDifficulty(), all=practiceDifficulty==="all";
+ const c=activeCourse, pool=availableForDifficulty();
+ if(selectedCount>pool.length) selectedCount=Math.min(20,pool.length);
  const counts=[20,50,100];
- const countButtons=all?'<div class="choice-row">'+counts.map(n=>'<button class="choice-pill '+(n===20?'chosen':'')+'" '+(n>c.questions.length?'disabled':'')+' data-count="'+n+'">'+n+' questions'+(n>c.questions.length?' · locked':'')+'</button>').join("")+'</div><p class="muted small-note">'+(c.questions.length<50?'50 and 100 unlock when enough reviewed, unique questions are added. We never repeat questions just to fill a longer test.':'Choose your practice length.')+'</p>':'<p class="pool-count">'+pool.length+' '+escapeHTML(practiceDifficulty)+'-level questions available. You will practise this entire level set.</p>';
+ const countButtons='<div class="choice-row">'+counts.map(n=>'<button class="choice-pill '+(n===selectedCount?'chosen':'')+'" '+(n>pool.length?'disabled':'')+' data-count="'+n+'">'+n+' questions'+(n>pool.length?' · locked':'')+'</button>').join("")+'</div><p class="muted small-note">'+(pool.length<20?'This level currently has '+pool.length+' questions. You can practise all of them.':'Choose a practice length supported by this question bank.')+'</p>';
  const diffs=[["all","Mixed / all levels"],["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]];
- shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">Question count</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. For mixed practice, 20 questions take 10 minutes. Longer sets use 30 seconds per question. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Available in this selection</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(pool.length===0?'disabled':'')+'>'+(all?'Start 20-question practice':'Practise all '+pool.length+' '+escapeHTML(practiceDifficulty)+' questions')+'</button></section>');
+ const startCount=Math.min(selectedCount,pool.length);
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">Question count</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. Allow about 30 seconds per question: 20 = 10 minutes, 50 = 25 minutes, 100 = 50 minutes. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Questions available</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(startCount===0?'disabled':'')+'>Start '+startCount+'-question practice</button></section>');
 }
 function shuffleItems(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 function startPractice(count=20){
  if(examTimer) clearInterval(examTimer);
  const pool=availableForDifficulty();
- if(practiceDifficulty==="all" && count>pool.length){toast("That question set is not available yet.");return;}
+ if(count>pool.length){toast("That practice length is not available in this question set yet.");return;}
  if(!pool.length){toast("No reviewed questions are available for this level yet.");return;}
- const chosen=shuffleItems(pool).slice(0,practiceDifficulty==="all"?count:pool.length);
+ const chosen=shuffleItems(pool).slice(0,count);
  activeLevel=chosen.length+" questions · "+(practiceDifficulty==="all"?"Mixed levels":practiceDifficulty.charAt(0).toUpperCase()+practiceDifficulty.slice(1));
  activeQuestions=chosen.map(q=>{const choices=q[1].map((text,index)=>({text,correct:index===q[2]}));const mixed=shuffleItems(choices);return [q[0],mixed.map(x=>x.text),mixed.findIndex(x=>x.correct),q[3],q[4],q[5]];});
  questionIndex=0;selectedAnswers={};remainingSeconds=activeQuestions.length*30;roundSubmitted=false;
@@ -117,14 +130,16 @@ function toast(message){const t=document.getElementById("toast");if(!t)return;t.
 app.addEventListener("click",e=>{
  const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
  const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);go("course");return;}
- const difficulty=e.target.closest("[data-difficulty]");if(difficulty){practiceDifficulty=difficulty.dataset.difficulty;levelPage();return;}\n const count=e.target.closest("[data-count]");if(count&&!count.disabled){startPractice(Number(count.dataset.count));return;}\n const level=e.target.closest("[data-level]");if(level){startPractice(20);return;}
+ const difficulty=e.target.closest("[data-difficulty]");if(difficulty){practiceDifficulty=difficulty.dataset.difficulty;selectedCount=Math.min(20,availableForDifficulty().length);levelPage();return;}
+ const count=e.target.closest("[data-count]");if(count&&!count.disabled){selectedCount=Number(count.dataset.count);levelPage();return;}
+ const level=e.target.closest("[data-level]");if(level){startPractice(20);return;}
  const answer=e.target.closest("[data-answer]");if(answer){if(!roundSubmitted){selectedAnswers[questionIndex]=Number(answer.dataset.answer);quizPage();}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  switch(action.dataset.action){
  case "lesson":go("lesson");break;
  case "course":go("course");break;
  case "choose-level":levelPage();break;
- case "start-exam":startPractice(20);break;
+ case "start-exam":startPractice(Math.min(selectedCount,availableForDifficulty().length));break;
  case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
  case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
  case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
