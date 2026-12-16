@@ -1,34 +1,40 @@
 # SkillUp Champions — 20 release quality gates
 
-A release is not called complete until every applicable gate is passed. "Deployment READY" is not a substitute for interactive acceptance testing.
+A release is not called complete until every applicable gate is passed. A Vercel deployment marked READY is not a substitute for interactive acceptance testing.
 
 | # | Gate | Current status | Evidence / condition |
 |---:|---|---|---|
-| 1 | All 13 Cohort 5 course IDs are present and distinct | PASS | Current curriculum contains the 13 course tracks. |
-| 2 | Each course has a non-empty practice pool | PASS | Current app has 20 questions per course. |
-| 3 | Every question has a prompt and four answer options | PASS | Current in-app question arrays were authored as four-option MCQs. |
-| 4 | Every answer key points to one of the four options | PASS | Current in-app answer indices are within 0–3. |
-| 5 | Every current practice question has an explanation | PASS | Current bank includes explanation text for review. |
-| 6 | Repeated questions are not counted as new unique questions | PASS | Practice length is bounded by the actual pool; no padding by repetition. |
-| 7 | Difficulty labels are grounded in available tags | PARTIAL | Existing course tags are used; some shared sections are classified by section type. A full human review is still required. |
-| 8 | 20 / 50 / 100 practice choices reflect actual bank capacity | PASS | 20 is enabled; 50 and 100 are locked until the course bank reaches those counts. |
+| 1 | All 13 Cohort 5 course IDs are present and distinct | PASS | The 13 published course tracks are represented. |
+| 2 | Each course has a non-empty, usable practice pool | PASS | 30 questions are loaded per course: 20 existing questions plus 10 curated workbook core questions. |
+| 3 | Every loaded question has a prompt and four answer options | PASS | Imported entries are mapped to four options; malformed source rows are not imported. |
+| 4 | Every answer key points to one of the four options | PASS | Answer indices are checked against the four-option range during the workbook audit. |
+| 5 | Every loaded question has an explanation | PASS | Imported explanations are included; the malformed Data Analysis average question was repaired with a correct explanation. |
+| 6 | Repeated scenario labels do not inflate unique question counts | PASS | The workbook's 77 scenario-labelled copies of each 10-question core set are not imported as separate questions. |
+| 7 | Difficulty labels reflect actual question difficulty | PARTIAL | Existing curriculum labels are retained; workbook core items are provisionally tagged as course fundamentals/intermediate. Human calibration is still required. |
+| 8 | 20 / 50 / 100 choices reflect available unique questions | PARTIAL | 20 is available per course. 50 and 100 remain visible but disabled until enough unique, reviewed questions are added. |
 | 9 | A practice round shuffles question order | PASS | Fisher–Yates shuffle is used. |
-| 10 | Answer options are shuffled without losing the correct key | PASS | Option objects retain their correct flag during shuffle. |
-| 11 | Timer matches the selected set at 30 seconds per question | PASS | Timer duration is calculated from the selected pool size. |
-| 12 | Timer expiry submits the round automatically | PASS | Countdown calls the single final-submission handler at zero. |
-| 13 | Learners can move forward and backward | PASS | Previous / Next controls are present. |
-| 14 | Learners can revise answers before submission | PASS | Answers remain editable until submission. |
-| 15 | Submitted answers cannot be changed | PASS | Submission guard blocks answer changes. |
-| 16 | Results show score and answer explanations | PASS | Review screen displays selected answer, correct answer and explanation. |
-| 17 | Progress is saved without collecting identity data | PASS | Progress is stored locally in the browser; no NIN or OTP is requested. |
-| 18 | Mobile layout and touch targets work on real devices | PENDING | Needs hands-on mobile browser acceptance test. |
-| 19 | Keyboard navigation, screen-reader labels and contrast are acceptable | PENDING | Needs accessibility audit with keyboard and assistive technology. |
-| 20 | Production end-to-end journey works from home → course → setup → quiz → result → review | PENDING | Production is READY and recent runtime-error scan is clean, but this environment did not complete a real interactive browser session. |
+| 10 | Answer options shuffle without losing the correct answer | PASS | Options and correctness are shuffled together. |
+| 11 | Timer matches the chosen set at 30 seconds per question | PASS | Duration is calculated as 30 seconds multiplied by selected question count. |
+| 12 | Timer expiry submits automatically | PASS | Countdown invokes the single final-submission handler at zero. |
+| 13 | Learners can move forward and backward | PASS | Previous and Next controls are present. |
+| 14 | Learners can revise answers before submission | PASS | Answers remain editable until final submission. |
+| 15 | Submitted answers cannot be changed | PASS | Submission guard locks answers. |
+| 16 | Results show score and explanations | PASS | Review screen shows learner answer, correct answer and explanation. |
+| 17 | Progress is saved without collecting identity data | PASS | Progress is stored locally; no NIN or OTP is requested. |
+| 18 | Mobile layout and touch targets work on real devices | PENDING | Requires hands-on iPhone and Android viewport testing. |
+| 19 | Keyboard, screen-reader labels and contrast pass accessibility checks | PENDING | Requires assistive-technology and keyboard audit. |
+| 20 | Production end-to-end journey works from home → course → setup → quiz → result → review | PENDING | Source-level fixes are committed; interactive production browser acceptance is still required. |
 
-## Supplied workbook import gate
+## Supplied workbook audit
 
-The workbook has 10,000 rows, but only 130 distinct question stems across 13 courses after removing repeated scenario labels. 129 have complete options and explanations; the Data Analysis first question is malformed in every repeated set. The source has no difficulty column. It must not be bulk-loaded as 10,000 questions. Import only after the 129 candidate questions are reviewed, corrected where needed, assigned honest difficulty tags, and checked against the existing bank for duplicates.
+- Workbook row count: 10,000 across 13 course sheets.
+- The 10,000 rows are generated by repeating each course's 10 core question stems across 77 scenario-labelled sets. The scenario prefix does not materially change the underlying question or answer.
+- This yields 130 core prompts (10 per course), not 10,000 independent questions.
+- The Data Analysis first question is malformed in all 77 repeated copies (missing four options and explanation). One corrected version is included in the curated bank; the 77 malformed copies are excluded.
+- The app imports 130 curated core prompts, including the repaired Data Analysis item. It combines these with the existing 260-question bank for 390 loaded questions total (30 per course).
+- The workbook does not supply difficulty labels. Imported items are provisionally tagged as course fundamentals; do not treat that label as expert difficulty calibration.
+- Exact repeated scenario copies are not loaded. New spreadsheets can be audited and added through the same course-ID mapping.
 
 ## Release rule
 
-Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run this checklist after every bank import or significant UI change.
+Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run this checklist after each import or significant UI change.
