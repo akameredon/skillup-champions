@@ -54,7 +54,7 @@ function lessonPage(){
  shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">SHORT LESSON</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><h3>Core lesson</h3><div class="lesson-box">'+escapeHTML(c.lesson)+'</div><h3>Topics in this course</h3><div>'+c.topics.map(t=>'<span class="topic-chip">'+escapeHTML(t)+'</span>').join("")+'</div><h3 style="margin-top:18px">Try it in practice</h3><p class="muted">'+escapeHTML(c.practical)+'</p><button class="btn btn-solid btn-block" data-action="choose-level">Check my understanding</button></section>');
 }
 function questionDifficulty(q){
- const tag=String(q[5]||"").toLowerCase();
+ const tag=String(q[5]||q[4]||"").toLowerCase();
  if(["beginner","intermediate","advanced"].includes(tag)) return tag;
  if(tag==="digital literacy"||tag==="logical reasoning & aptitude") return "beginner";
  if(tag==="course fundamentals") return "intermediate";
