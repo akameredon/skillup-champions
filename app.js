@@ -21,6 +21,9 @@ for (const course of COURSES) {
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress-v2") || "{}"); } catch {}
 let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false, practiceDifficulty = "all", selectedCount = 20;
+let sourceQuestionIndex=0, sourceRevealed=false, sourceCategory="All topics";
+let sourceProgress={};
+try{sourceProgress=JSON.parse(localStorage.getItem("skillup-video-photo-source-progress-v1")||"{}");}catch{}
 const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -44,6 +47,7 @@ function render(view="home"){
  else if(view==="lesson") lessonPage();
  else if(view==="quiz") quizPage();
  else if(view==="result") resultPage();
+ else if(view==="source-study") sourceStudyPage();
 }
 function home(){
  const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
@@ -59,12 +63,36 @@ function catalogue(view){
 }
 function coursePage(){
  const c=activeCourse; if(!c){go("learn");return;}
- shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Timed drill questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/'+(courseStats(c.id).bestTotal||20)+'</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Choose practice options</button></section>');
+ shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Timed drill questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/'+(courseStats(c.id).bestTotal||20)+'</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Choose practice options</button>'+(c.id==="video-photo"?'<div class="source-study-promo"><div><strong>Original source study · 100 questions</strong><span>All questions and answers from the supplied Video & Photo study file, kept in their original wording.</span></div><button class="btn btn-source" data-action="source-study">Open source study</button></div>':'')+'</section>');
 }
 function lessonPage(){
  const c=activeCourse;
  shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">SHORT LESSON</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><h3>Core lesson</h3><div class="lesson-box">'+escapeHTML(c.lesson)+'</div><h3>Topics in this course</h3><div>'+c.topics.map(t=>'<span class="topic-chip">'+escapeHTML(t)+'</span>').join("")+'</div><h3 style="margin-top:18px">Try it in practice</h3><p class="muted">'+escapeHTML(c.practical)+'</p><button class="btn btn-solid btn-block" data-action="choose-level">Check my understanding</button></section>');
 }
+
+function sourceItems(){
+ const bank=window.SKILLUP_VIDEO_PHOTO_SOURCE||[];
+ return bank.filter(q=>sourceCategory==="All topics"||q.category===sourceCategory);
+}
+function saveSourceProgress(){try{localStorage.setItem("skillup-video-photo-source-progress-v1",JSON.stringify(sourceProgress));}catch{}}
+function sourceStudyPage(){
+ const all=window.SKILLUP_VIDEO_PHOTO_SOURCE||[];
+ const items=sourceItems();
+ if(!all.length){shell('<p class="notice">The original source bank has not loaded. Please refresh the app.</p>');return;}
+ if(sourceQuestionIndex>=items.length)sourceQuestionIndex=Math.max(0,items.length-1);
+ const q=items[sourceQuestionIndex];
+ const known=Object.values(sourceProgress).filter(v=>v==="known").length;
+ const options=["All topics",...new Set(all.map(q=>q.category))];
+ shell('<button class="back" data-action="course">← Video & Photo Editing</button><section class="source-study-head"><div class="eyebrow">ORIGINAL SOURCE STUDY</div><h2>Learn all 100 questions</h2><p>Original wording and answers from the supplied Dullard Tutor study file. This is a learning/revision activity, separate from the existing timed multiple-choice bank.</p><div class="source-stats"><span><strong>'+all.length+'</strong> source questions</span><span><strong>'+known+'</strong> marked known</span><span><strong>'+all.length-known+'</strong> to revisit</span></div></section><label class="field-label" for="sourceCategory">Study topic</label><select id="sourceCategory" class="source-select">'+options.map(x=>'<option value="'+escapeHTML(x)+'" '+(x===sourceCategory?'selected':'')+'>'+escapeHTML(x)+'</option>').join("")+'</select><div class="source-progress"><span>Question '+(sourceQuestionIndex+1)+' of '+items.length+'</span><span>'+escapeHTML(q.category)+'</span></div><section class="source-question-card"><div class="eyebrow">QUESTION '+q.id+'</div><h2>'+escapeHTML(q.question)+'</h2><button class="btn btn-source" data-action="source-reveal">'+(sourceRevealed?'Hide answer':'Reveal original answer')+'</button>'+(sourceRevealed?'<div class="source-answer"><span>ANSWER FROM SOURCE</span><strong>'+escapeHTML(q.answer)+'</strong><div class="source-voice-actions"><button class="btn btn-soft" data-action="source-speak-answer">🔊 Listen to answer</button><button class="btn btn-soft" data-action="source-speak-question">🔊 Listen to question</button></div></div>':'<p class="muted">Try answering aloud or in your own words before revealing the source answer.</p><button class="btn btn-soft" data-action="source-speak-question">🔊 Listen to question</button>')+'</section><div class="source-mark-row"><button class="btn btn-soft" data-action="source-prev" '+(sourceQuestionIndex===0?'disabled':'')+'>← Previous</button>'+(sourceRevealed?'<button class="btn btn-source" data-action="source-known">I know this</button><button class="btn btn-soft" data-action="source-review">Review again</button>':'')+'<button class="btn btn-solid" data-action="source-next">'+(sourceQuestionIndex===items.length-1?'Finish topic':'Next question →')+'</button></div><p class="muted source-footnote">Your known/review marks are saved locally on this device. The source contains answer statements but no explanations or multiple-choice distractors, so this study mode does not invent them or pretend to score them.</p>');
+}
+function speakSourceText(text){
+ if(!("speechSynthesis" in window)){toast("Read aloud is not supported in this browser.");return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en";speechSynthesis.speak(u);
+}
+function moveSourceQuestion(delta){
+ const items=sourceItems();sourceQuestionIndex=Math.max(0,Math.min(items.length-1,sourceQuestionIndex+delta));sourceRevealed=false;sourceStudyPage();
+}
+
 function questionDifficulty(q){
  const tag=String(q[5]||q[4]||"").toLowerCase();
  if(["beginner","intermediate","advanced"].includes(tag)) return tag;
@@ -159,9 +187,19 @@ app.addEventListener("click",e=>{
  case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
  case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
  case "review":reviewPage();break;
+ case "source-study":sourceQuestionIndex=0;sourceRevealed=false;sourceCategory="All topics";go("source-study");break;
+ case "source-reveal":sourceRevealed=!sourceRevealed;sourceStudyPage();break;
+ case "source-known":{const sq=sourceItems()[sourceQuestionIndex];sourceProgress[sq.id]="known";saveSourceProgress();moveSourceQuestion(1);break;}
+ case "source-review":{const sq=sourceItems()[sourceQuestionIndex];sourceProgress[sq.id]="review";saveSourceProgress();moveSourceQuestion(1);break;}
+ case "source-next":moveSourceQuestion(1);break;
+ case "source-prev":moveSourceQuestion(-1);break;
+ case "source-speak-question":{const sq=sourceItems()[sourceQuestionIndex];speakSourceText(sq.question);break;}
+ case "source-speak-answer":{const sq=sourceItems()[sourceQuestionIndex];speakSourceText(sq.answer);break;}
+
  case "reset":if(confirm("Delete all SkillUp Champions progress saved in this browser?")){progress={};saveProgress();go("progress");}break;
  }
 });
+app.addEventListener("change",e=>{if(e.target&&e.target.id==="sourceCategory"){sourceCategory=e.target.value;sourceQuestionIndex=0;sourceRevealed=false;sourceStudyPage();}});
 document.getElementById("bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)go(b.dataset.view);});
 document.getElementById("soundToggle").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){toast("Read aloud is not supported in this browser.");return;}
