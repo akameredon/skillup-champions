@@ -1,7 +1,7 @@
 const COURSES = window.SKILLUP_COURSES || [];
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress-v2") || "{}"); } catch {}
-let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false;
+let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false, practiceDifficulty = "all";
 const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -29,7 +29,7 @@ function home(){
 }
 function courseCard(c){
  const s=courseStats(c.id);
- return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best*5)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/5</small></article>';
+ return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best/Math.max(1,c.questions.length)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/5</small></article>';
 }
 function catalogue(view){
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
@@ -42,16 +42,33 @@ function lessonPage(){
  const c=activeCourse;
  shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">SHORT LESSON</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><h3>Core lesson</h3><div class="lesson-box">'+escapeHTML(c.lesson)+'</div><h3>Topics in this course</h3><div>'+c.topics.map(t=>'<span class="topic-chip">'+escapeHTML(t)+'</span>').join("")+'</div><h3 style="margin-top:18px">Try it in practice</h3><p class="muted">'+escapeHTML(c.practical)+'</p><button class="btn btn-solid btn-block" data-action="choose-level">Check my understanding</button></section>');
 }
+function questionDifficulty(q){
+ const tag=String(q[5]||"").toLowerCase();
+ if(["beginner","intermediate","advanced"].includes(tag)) return tag;
+ if(tag==="digital literacy"||tag==="logical reasoning & aptitude") return "beginner";
+ if(tag==="course fundamentals") return "intermediate";
+ return "unrated";
+}
+function availableForDifficulty(){
+ return practiceDifficulty==="all"?activeCourse.questions:activeCourse.questions.filter(q=>questionDifficulty(q)===practiceDifficulty);
+}
 function levelPage(){
- const c=activeCourse;
- shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card"><div class="eyebrow" style="color:var(--purple)">REPORTED-FORMAT PRACTICE</div><h2>20 questions · 10 minutes</h2><p class="muted">This independent timed drill is designed around the reported format: 20 multiple-choice questions in 10 minutes. It is practice, not the official exam system.</p><div class="stats"><div class="stat"><strong>05</strong><span>Digital literacy</span></div><div class="stat"><strong>05</strong><span>Logical reasoning</span></div><div class="stat"><strong>10</strong><span>Course fundamentals</span></div></div><ul class="muted"><li>Select one answer per question; you may revise it before final submission.</li><li>Submit once at the end, or the drill submits automatically when time runs out.</li><li>After submission, answers are locked and you can review explanations.</li><li>This is a practice-round rule, not confirmation of the live exam rules.</li></ul><div class="notice">The Ministry's public exam notice confirms that candidates must be registered, have verified NIN and write only during their assigned time. It does not publish the question count, duration or pass mark on the pages checked. No official cut-off is assumed here. To access the real examination, use the <a href="https://mdeeg.im.gov.ng/pre-admission-exam" target="_blank" rel="noopener">official MDEEG exam page</a> or <a href="https://www.myimoapp.com/" target="_blank" rel="noopener">MyImoApp</a> during your assigned window. Never enter your NIN on SkillUp Champions.</div><p class="muted">Available for this course: '+c.questions.length+' questions in the drill pool.</p><button class="btn btn-solid btn-block" data-action="start-exam">Begin timed drill</button></section>');
+ const c=activeCourse, pool=availableForDifficulty(), all=practiceDifficulty==="all";
+ const counts=[20,50,100];
+ const countButtons=all?'<div class="choice-row">'+counts.map(n=>'<button class="choice-pill '+(n===20?'chosen':'')+'" '+(n>c.questions.length?'disabled':'')+' data-count="'+n+'">'+n+' questions'+(n>c.questions.length?' · locked':'')+'</button>').join("")+'</div><p class="muted small-note">'+(c.questions.length<50?'50 and 100 unlock when enough reviewed, unique questions are added. We never repeat questions just to fill a longer test.':'Choose your practice length.')+'</p>':'<p class="pool-count">'+pool.length+' '+escapeHTML(practiceDifficulty)+'-level questions available. You will practise this entire level set.</p>';
+ const diffs=[["all","Mixed / all levels"],["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]];
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">Question count</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. For mixed practice, 20 questions take 10 minutes. Longer sets use 30 seconds per question. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Available in this selection</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(pool.length===0?'disabled':'')+'>'+(all?'Start 20-question practice':'Practise all '+pool.length+' '+escapeHTML(practiceDifficulty)+' questions')+'</button></section>');
 }
 function shuffleItems(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
-function startPractice(){
+function startPractice(count=20){
  if(examTimer) clearInterval(examTimer);
- activeLevel="Timed practice";
- activeQuestions=shuffleItems(activeCourse.questions).map(q=>{const choices=q[1].map((text,index)=>({text,correct:index===q[2]}));const mixed=shuffleItems(choices);return [q[0],mixed.map(x=>x.text),mixed.findIndex(x=>x.correct),q[3],q[4],q[5]];});
- questionIndex=0;selectedAnswers={};remainingSeconds=600;roundSubmitted=false;
+ const pool=availableForDifficulty();
+ if(practiceDifficulty==="all" && count>pool.length){toast("That question set is not available yet.");return;}
+ if(!pool.length){toast("No reviewed questions are available for this level yet.");return;}
+ const chosen=shuffleItems(pool).slice(0,practiceDifficulty==="all"?count:pool.length);
+ activeLevel=chosen.length+" questions · "+(practiceDifficulty==="all"?"Mixed levels":practiceDifficulty.charAt(0).toUpperCase()+practiceDifficulty.slice(1));
+ activeQuestions=chosen.map(q=>{const choices=q[1].map((text,index)=>({text,correct:index===q[2]}));const mixed=shuffleItems(choices);return [q[0],mixed.map(x=>x.text),mixed.findIndex(x=>x.correct),q[3],q[4],q[5]];});
+ questionIndex=0;selectedAnswers={};remainingSeconds=activeQuestions.length*30;roundSubmitted=false;
  go("quiz");
  examTimer=setInterval(()=>{
    if(roundSubmitted){clearInterval(examTimer);examTimer=null;return;}
@@ -90,7 +107,7 @@ function reviewPage(){
 }
 function dashboard(){
  const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
- shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=16).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/20</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best*5+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
+ shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=Math.ceil(c.questions.length*.8)).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/'+c.questions.length+'</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best/Math.max(1,c.questions.length)*100+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
 }
 function timetable(){
  const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
@@ -100,14 +117,14 @@ function toast(message){const t=document.getElementById("toast");if(!t)return;t.
 app.addEventListener("click",e=>{
  const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
  const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);go("course");return;}
- const level=e.target.closest("[data-level]");if(level){startPractice(level.dataset.level);return;}
+ const difficulty=e.target.closest("[data-difficulty]");if(difficulty){practiceDifficulty=difficulty.dataset.difficulty;levelPage();return;}\n const count=e.target.closest("[data-count]");if(count&&!count.disabled){startPractice(Number(count.dataset.count));return;}\n const level=e.target.closest("[data-level]");if(level){startPractice(20);return;}
  const answer=e.target.closest("[data-answer]");if(answer){if(!roundSubmitted){selectedAnswers[questionIndex]=Number(answer.dataset.answer);quizPage();}return;}
  const action=e.target.closest("[data-action]");if(!action)return;
  switch(action.dataset.action){
  case "lesson":go("lesson");break;
  case "course":go("course");break;
  case "choose-level":levelPage();break;
- case "start-exam":startPractice();break;
+ case "start-exam":startPractice(20);break;
  case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
  case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
  case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
