@@ -106,7 +106,9 @@ app.addEventListener("click",e=>{
  switch(action.dataset.action){
  case "lesson":go("lesson");break;
  case "course":go("course");break;
- case "choose-level":levelPage();break;\n case "start-exam":startPractice();break;\n case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
+ case "choose-level":levelPage();break;
+ case "start-exam":startPractice();break;
+ case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
  case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
  case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
  case "review":reviewPage();break;
