@@ -167,9 +167,27 @@ function dashboard(){
  const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
  shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>(courseStats(c.id).bestPercent||0)>=.8).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/'+(courseStats(c.id).bestTotal||20)+'</span></div><div class="progress-bar"><i style="width:'+(courseStats(c.id).bestPercent||0)*100+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
 }
+const EXAM_SLOTS={
+ "graphic-design":{date:"Thursday 17 December 2026",slots:[["9:00 AM–12:00 PM","Group A"],["1:00 PM–4:00 PM","Group B"]],note:"Graphic Design has two groups. Confirm your assigned group on your official candidate information."},
+ "video-photo":{date:"Friday 18 December 2026",slots:[["9:00 AM–12:00 PM","Group A"],["1:00 PM–4:00 PM","Group B"]],note:"Video & Photo Editing has two groups. Confirm your assigned group on your official candidate information."},
+ "data-analysis":{date:"Monday 21 December 2026",slots:[["9:00 AM–12:00 PM","No group stated"]]},
+ "computer-appreciation":{date:"Monday 21 December 2026",slots:[["1:00 PM–4:00 PM","No group stated"]]},
+ "ai-content":{date:"Tuesday 22 December 2026",slots:[["9:00 AM–12:00 PM","As listed"]]},
+ "ai-prompt":{date:"Tuesday 22 December 2026",slots:[["9:00 AM–12:00 PM","As listed"]]},
+ "digital-marketing":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "virtual-assistant":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "cctv-engineer":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "drone-pilot":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "phone-repairs":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "clean-energy":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]},
+ "voice-acting":{date:"Tuesday 22 December 2026",slots:[["1:00 PM–4:00 PM","As listed"]]}
+};
+let timetableCourseId="data-analysis";
 function timetable(){
- const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
- shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>Official Cohort 5 exam timetable</h2></div><div class="notice">Times shown are West Africa Time (WAT). This is a transcription of the published timetable. Check your own official assignment and group; do not infer your exam slot from this page.</div><div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time (WAT)</th><th>Course</th><th>Group</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+escapeHTML(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="muted">The timetable does not verify individual candidate eligibility or assignment.</p><a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Open official MDEEG timetable PDF ↗</a></div>');
+ const selected=COURSES.find(c=>c.id===timetableCourseId)||COURSES.find(c=>c.id==="data-analysis")||COURSES[0];
+ const slot=EXAM_SLOTS[selected.id];
+ const slotRows=slot.slots.map(s=>'<div class="stat"><strong>'+escapeHTML(s[0])+'</strong><span>'+escapeHTML(s[1])+'</span></div>').join("");
+ shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>Check your exam schedule</h2></div><p class="muted">Choose the course you are preparing for to see its scheduled exam slot.</p><label class="field-label" for="examCourseSelect">Choose your course</label><select id="examCourseSelect" class="source-select">'+COURSES.map(c=>'<option value="'+escapeHTML(c.id)+'" '+(c.id===selected.id?'selected':'')+'>'+escapeHTML(c.name)+'</option>').join("")+'</select><section class="card" style="margin-top:14px"><div class="eyebrow">YOUR SELECTED COURSE</div><h2>'+escapeHTML(selected.name)+'</h2><div class="notice"><strong>Your official exam is not happening now.</strong><br>Your scheduled exam date is <strong>'+escapeHTML(slot.date)+'</strong>. The time shown below is West Africa Time (WAT).</div><div class="stats">'+slotRows+'</div>'+(slot.note?'<p class="muted">'+escapeHTML(slot.note)+'</p>':'')+'<div class="notice compact-notice"><strong>You do not have to wait until exam day to prepare.</strong> Practice is available right now. You can study lessons, answer practice questions and track your progress before your official exam.</div><button class="btn btn-primary btn-block" data-action="open-selected-course" data-course-id="'+escapeHTML(selected.id)+'">Start practising '+escapeHTML(selected.name)+' now →</button></section><div class="card" style="margin-top:14px"><p class="muted">This page displays the published Cohort 5 timetable. It does not verify your registration, eligibility or personal group assignment.</p><a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Open official MDEEG timetable PDF ↗</a></div>');
 }
 const TEXT_SIZE_KEY="skillup-champions-text-size-v1";
 function applyTextSize(big){document.body.classList.toggle("big-text",!!big);const b=document.getElementById("textSizeToggle");if(b){b.textContent=big?"A−":"A+";b.setAttribute("aria-pressed",big?"true":"false");}}
@@ -185,6 +203,7 @@ function toast(message){const t=document.getElementById("toast");if(!t)return;t.
 app.addEventListener("click",e=>{
  const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
  const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);practiceDifficulty="all";selectedCount=20;go("course");return;}
+ const selectedCourse=e.target.closest('[data-action="open-selected-course"]');if(selectedCourse){activeCourse=COURSES.find(c=>c.id===selectedCourse.dataset.courseId);practiceDifficulty="all";selectedCount=20;go("course");return;}
  const difficulty=e.target.closest("[data-difficulty]");if(difficulty){practiceDifficulty=difficulty.dataset.difficulty;selectedCount=Math.min(20,availableForDifficulty().length);levelPage();return;}
  const count=e.target.closest("[data-count]");if(count&&!count.disabled){selectedCount=Number(count.dataset.count);levelPage();return;}
  const level=e.target.closest("[data-level]");if(level){startPractice(20);return;}
@@ -211,7 +230,7 @@ app.addEventListener("click",e=>{
  case "reset":if(confirm("Delete all SkillUp Champions progress saved in this browser?")){progress={};saveProgress();go("progress");}break;
  }
 });
-app.addEventListener("change",e=>{if(e.target&&e.target.id==="sourceCategory"){sourceCategory=e.target.value;sourceQuestionIndex=0;sourceRevealed=false;sourceStudyPage();}});
+app.addEventListener("change",e=>{if(e.target&&e.target.id==="sourceCategory"){sourceCategory=e.target.value;sourceQuestionIndex=0;sourceRevealed=false;sourceStudyPage();}else if(e.target&&e.target.id==="examCourseSelect"){timetableCourseId=e.target.value;timetable();}});
 document.getElementById("bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)go(b.dataset.view);});
 document.getElementById("soundToggle").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){toast("Read aloud is not supported in this browser.");return;}
