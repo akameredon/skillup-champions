@@ -18,7 +18,11 @@ const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function saveProgress(){ try { localStorage.setItem("skillup-champions-progress-v2", JSON.stringify(progress)); } catch {} }
 function go(view){ document.body.dataset.view = view; render(view); }
-function courseStats(id){ return progress[id] || {attempts:0,best:0,correct:0}; }
+function courseStats(id){
+ const stats=progress[id] || {attempts:0,best:0,bestTotal:0,bestPercent:0,correct:0};
+ if(stats.bestTotal===undefined && stats.attempts>0){stats.bestTotal=20;stats.bestPercent=(stats.best||0)/20;}
+ return stats;
+}
 function shell(content){ app.innerHTML = content + '<footer>SkillUp Champions is an independent learning and exam-preparation resource. It is not the official MDEEG portal and is not endorsed by the Ministry. Questions are original practice material, not official past questions. <a href="https://mdeeg.im.gov.ng/skill-up" target="_blank" rel="noopener">Official SkillUp portal</a> · <a href="https://mdeeg.im.gov.ng/pre-admission-exam" target="_blank" rel="noopener">Official exam page</a> · <a href="https://www.myimoapp.com/" target="_blank" rel="noopener">MyImoApp</a> · <a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Official timetable PDF</a></footer>'; }
 function render(view="home"){
  document.querySelector(".topbar").classList.remove("hide");
@@ -40,14 +44,14 @@ function home(){
 }
 function courseCard(c){
  const s=courseStats(c.id);
- return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,s.best/Math.max(1,c.questions.length)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+c.questions.length+'</small></article>';
+ return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,(s.bestPercent||0)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+c.questions.length+'</small></article>';
 }
 function catalogue(view){
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
 }
 function coursePage(){
  const c=activeCourse; if(!c){go("learn");return;}
- shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Timed drill questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/'+c.questions.length+'</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Choose practice options</button></section>');
+ shell('<button class="back" data-view="learn">← All courses</button><section class="card"><div class="icon">'+c.icon+'</div><div class="eyebrow" style="color:var(--purple)">COHORT 5 COURSE</div><h2>'+escapeHTML(c.name)+'</h2><p class="muted">'+escapeHTML(c.summary)+'</p><div class="section-title"><h2>What you will study</h2></div><div class="lesson-box"><ul>'+c.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join("")+'</ul></div><h3>Practical activity</h3><p class="muted">'+escapeHTML(c.practical)+'</p><div class="stats"><div class="stat"><strong>'+c.questions.length+'</strong><span>Timed drill questions</span></div><div class="stat"><strong>'+courseStats(c.id).best+'/'+(courseStats(c.id).bestTotal||20)+'</strong><span>Best score</span></div><div class="stat"><strong>'+courseStats(c.id).attempts+'</strong><span>Rounds</span></div></div><button class="btn btn-solid btn-block" data-action="lesson">Study this course</button><button class="btn btn-primary btn-block" style="margin-top:9px" data-action="choose-level">Choose practice options</button></section>');
 }
 function lessonPage(){
  const c=activeCourse;
@@ -103,7 +107,10 @@ function finishRound(autoSubmitted=false){
  const total=activeQuestions.length;
  const correct=activeQuestions.reduce((n,q,i)=>n+(selectedAnswers[i]===q[2]?1:0),0);
  const stats=courseStats(activeCourse.id);
- stats.attempts++;stats.best=Math.max(stats.best,correct);stats.correct=(stats.correct||0)+correct;
+ const scoreRatio=total?correct/total:0;
+ const previousRatio=stats.bestTotal?stats.best/Math.max(1,stats.bestTotal):0;
+ if(scoreRatio>previousRatio||!stats.bestTotal){stats.best=correct;stats.bestTotal=total;stats.bestPercent=scoreRatio;}
+ stats.attempts++;stats.correct=(stats.correct||0)+correct;
  progress[activeCourse.id]=stats;
  progress.last={courseId:activeCourse.id,level:activeLevel,answers:{...selectedAnswers},questions:activeQuestions,total,correct,autoSubmitted,submittedAt:new Date().toISOString()};
  saveProgress();go("result");
@@ -120,7 +127,7 @@ function reviewPage(){
 }
 function dashboard(){
  const attempts=Object.values(progress).reduce((n,p)=>n+(p.attempts||0),0);
- shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>courseStats(c.id).best>=Math.ceil(c.questions.length*.8)).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/'+c.questions.length+'</span></div><div class="progress-bar"><i style="width:'+courseStats(c.id).best/Math.max(1,c.questions.length)*100+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
+ shell('<div class="section-title"><h2>Your learning progress</h2></div><div class="stats"><div class="stat"><strong>'+attempts+'</strong><span>Practice rounds</span></div><div class="stat"><strong>'+COURSES.filter(c=>(courseStats(c.id).bestPercent||0)>=.8).length+'</strong><span>Courses at 80%+</span></div><div class="stat"><strong>'+COURSES.length+'</strong><span>Available courses</span></div></div><div class="card"><h3>Course performance</h3>'+COURSES.map(c=>'<div style="margin:15px 0"><div class="row"><strong>'+c.icon+' '+escapeHTML(c.name)+'</strong><span class="muted">'+courseStats(c.id).best+'/'+(courseStats(c.id).bestTotal||20)+'</span></div><div class="progress-bar"><i style="width:'+(courseStats(c.id).bestPercent||0)*100+'%"></i></div><small class="muted">'+courseStats(c.id).attempts+' rounds completed</small></div>').join("")+'</div><p class="muted">Progress is saved in this browser on this device. It is not uploaded to a cloud account.</p><button class="btn btn-soft" data-action="reset">Reset local progress</button>');
 }
 function timetable(){
  const rows=[["Thu 17 Dec 2026","9:00 AM–12:00 PM","Graphic Design","Group A"],["Thu 17 Dec 2026","1:00 PM–4:00 PM","Graphic Design","Group B"],["Fri 18 Dec 2026","9:00 AM–12:00 PM","Video & Photo Editing","Group A"],["Fri 18 Dec 2026","1:00 PM–4:00 PM","Video & Photo Editing","Group B"],["Mon 21 Dec 2026","9:00 AM–12:00 PM","Data Analysis","No group stated"],["Mon 21 Dec 2026","1:00 PM–4:00 PM","Computer Appreciation","No group stated"],["Tue 22 Dec 2026","9:00 AM–12:00 PM","AI Content Creation and AI Prompt Engineering","As listed"],["Tue 22 Dec 2026","1:00 PM–4:00 PM","Digital Marketing, Virtual Assistant, CCTV Engineer, Drone Pilot, Phone Repairs, Clean Energy and Voice Acting","As listed"]];
