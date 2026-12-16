@@ -26,7 +26,11 @@ SkillUp Champions is not the official MDEEG portal and is not endorsed by the Mi
 The official MDEEG public notice and timetable pages checked confirm that candidates must be registered, have verified NIN and write only during their assigned day/time (WAT). Those official pages do not state the 20-question count, 10-minute duration, single-attempt rule or course-specific cut-offs. The timed drill reflects the user-supplied reported format and must not be represented as the official exam interface or a guaranteed replica.
 
 ## Question-bank status
-There are 20 original practice questions per course (260 total). This is an initial mixed-format practice set, not a full 100-question-per-course bank and not official or leaked past questions. Continue quality review, improve distractors and explanations, and expand only with defensible questions.
+The live app currently contains 20 practice questions per course (260 total). The newly supplied workbook is titled "10,000 Question Practice Bank" and contains 10,000 rows across 13 course sheets. A structural audit found only 10 distinct question stems per course after removing repeated scenario labels (129 complete unique stems overall). The Data Analysis sheet's first question is missing all four options and its explanation in every repeated set. The workbook has no difficulty-level column. The repeated rows are not treated as 10,000 independent questions, and the workbook has not been bulk-imported into the live bank; doing so would create misleading practice volume. The usable unique items should be reviewed, difficulty-tagged and then imported as a clean next bank release.
+
+The practice setup now shows 20 / 50 / 100 question choices. 50 and 100 remain visibly locked until each course has enough reviewed, unique questions; the app does not repeat questions to pad a set. Difficulty filters use the current question tags and show the available pool. Mixed practice is the default.
+
+This is an initial mixed-format practice set, not a full 100-question-per-course bank and not official or leaked past questions. Continue quality review, improve distractors and explanations, and expand only with defensible questions.
 
 ## Privacy and identity
 The app does not verify NIN, IMSSBN, candidate registration or exam eligibility. Do not request or store real NINs, IMSSBNs, passwords, OTPs or full phone numbers. Progress is saved locally in the current browser and is not cloud-synchronised.
@@ -43,3 +47,7 @@ Open `index.html` in a browser. For service-worker/offline testing, serve the fo
 
 ## Deploy
 Static site; Vercel project root is the repository root with no build step required.
+
+
+## Release quality gates
+See [QA-GATES.md](./QA-GATES.md) for the 20-gate release checklist and current pass / pending status.
