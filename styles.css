@@ -79,3 +79,9 @@ body[data-theme="plum"] .source-answer span{color:#ffd23f}
 body[data-theme="plum"] .source-answer strong{color:#fff0c5}
 body[data-theme="plum"] .source-study-head{border:1px solid #59416f}
 @media(max-width:420px){.source-question-card{padding:16px}.source-question-card h2{font-size:20px}.source-mark-row .btn{min-width:0;padding:11px 9px;font-size:12px}}
+
+body.big-text .source-question-card h2{font-size:clamp(24px,6vw,30px);line-height:1.45}
+body.big-text .source-answer strong{font-size:22px;line-height:1.55}
+body.big-text .muted,body.big-text .source-study-head p{font-size:15px;line-height:1.7}
+body.big-text .btn,body.big-text .choice-pill{font-size:15px}
+@media(max-width:420px){.topbar-actions{gap:5px}.topbar-actions .icon-btn{padding:8px 9px;font-size:11px}.topbar-actions #soundToggle{font-size:16px}}
