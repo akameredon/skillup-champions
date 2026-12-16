@@ -52,7 +52,7 @@ function home(){
 }
 function courseCard(c){
  const s=courseStats(c.id);
- return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,(s.bestPercent||0)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+c.questions.length+'</small></article>';
+ return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,(s.bestPercent||0)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+(s.bestTotal||20)+'</small></article>';
 }
 function catalogue(view){
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
