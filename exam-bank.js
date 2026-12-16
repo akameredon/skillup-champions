@@ -3,8 +3,8 @@ literacy: [
 ["Which program is commonly used to browse websites?",["A web browser","A calculator","A photo editor","A music player"],0,"A browser such as Chrome, Safari or Firefox opens and displays websites."],
 ["What is cloud storage?",["Saving files on remote internet-connected servers","Printing files on paper","Saving files only on a keyboard","Deleting files permanently"],0,"Cloud storage keeps files on remote servers so authorised users can access them over the internet."],
 ["Which is the safest response to an unexpected email asking for your password?",["Do not share it; verify the sender through an official channel","Reply with the password","Forward it to everyone","Click every link in the message"],0,"Legitimate services should not ask you to reveal your password by email. Verify unexpected requests independently."],
-["Which file extension is commonly used for a Microsoft Word document?",[".docx",".mp3",".jpg",".exe"],0,".docx is the standard modern Microsoft Word document extension."],
-["What does the keyboard shortcut Ctrl + S usually do?",["Save the current file","Close the computer","Copy selected text","Open a web browser"],0,"Ctrl + S is a common save shortcut in desktop applications."]
+["Which of these is an operating system?",["Windows","Microsoft Word","Google Chrome","Adobe Photoshop"],0,"Windows is an operating system; Word, Chrome and Photoshop are applications."],
+["Which statement about common office tasks is correct?",["Ctrl + S saves a document, and =SUM(B1:B4) adds values in a spreadsheet","Ctrl + S deletes a file, and =SUM prints a page","Ctrl + S opens a browser, and =SUM changes screen brightness","Ctrl + S formats a hard drive, and =SUM sends an email"],0,"Ctrl + S commonly saves the current document; the SUM function adds numeric values in a spreadsheet range."]
 ],
 aptitude: [
 ["A learner answers 8 questions correctly out of 10. What percentage is correct?",["60%","70%","80%","90%"],2,"8 divided by 10, multiplied by 100, equals 80%."],
