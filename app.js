@@ -28,7 +28,12 @@ const app = document.getElementById("app");
 const appTitle = "SkillUp Champions";
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function saveProgress(){ try { localStorage.setItem("skillup-champions-progress-v2", JSON.stringify(progress)); } catch {} }
-function go(view){ document.body.dataset.view = view; render(view); }
+function go(view){ document.body.dataset.currentView = view; render(view); }
+function openCourse(courseId){
+ const selected=COURSES.find(c=>c.id===courseId);
+ if(!selected){toast("This course could not be opened. Please refresh and try again.");return;}
+ activeCourse=selected;practiceDifficulty="all";selectedCount=20;go("course");
+}
 function courseStats(id){
  const stats=progress[id] || {attempts:0,best:0,bestTotal:0,bestPercent:0,correct:0};
  if(stats.bestTotal===undefined && stats.attempts>0){stats.bestTotal=20;stats.bestPercent=(stats.best||0)/20;}
@@ -56,7 +61,7 @@ function home(){
 }
 function courseCard(c){
  const s=courseStats(c.id);
- return '<article class="course-card" data-course="'+c.id+'"><div class="icon">'+c.icon+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,(s.bestPercent||0)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+(s.bestTotal||20)+'</small></article>';
+ return '<article class="course-card" data-course="'+escapeHTML(c.id)+'" role="button" tabindex="0" aria-label="Open course: '+escapeHTML(c.name)+'"><div class="icon">'+escapeHTML(c.icon)+'</div><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.summary)+'</p><div class="progress-bar"><i style="width:'+Math.min(100,(s.bestPercent||0)*100)+'%"></i></div><small class="muted">'+s.attempts+' practice rounds · Best '+s.best+'/'+(s.bestTotal||20)+'</small><span class="course-open">Open course <span aria-hidden="true">→</span></span></article>';
 }
 function catalogue(view){
  shell('<button class="back" data-view="home">← Home</button><div class="section-title"><h2>'+(view==="learn"?"Choose a course to study":"Choose a course to practise")+'</h2><span class="muted">13 Cohort 5 tracks</span></div><div class="course-grid">'+COURSES.map(courseCard).join("")+'</div>');
@@ -201,9 +206,9 @@ applyTheme(savedTheme);
 document.getElementById("themeToggle").addEventListener("click",()=>{const next=document.body.dataset.theme==="plum"?"classic":"plum";applyTheme(next);try{localStorage.setItem(THEME_KEY,next);}catch{}});
 function toast(message){const t=document.getElementById("toast");if(!t)return;t.textContent=message;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
 app.addEventListener("click",e=>{
- const nav=e.target.closest("[data-view]");if(nav){go(nav.dataset.view);return;}
- const card=e.target.closest("[data-course]");if(card){activeCourse=COURSES.find(c=>c.id===card.dataset.course);practiceDifficulty="all";selectedCount=20;go("course");return;}
- const selectedCourse=e.target.closest('[data-action="open-selected-course"]');if(selectedCourse){activeCourse=COURSES.find(c=>c.id===selectedCourse.dataset.courseId);practiceDifficulty="all";selectedCount=20;go("course");return;}
+ const nav=e.target.closest("button[data-view],a[data-view]");if(nav){go(nav.dataset.view);return;}
+ const card=e.target.closest(".course-card[data-course]");if(card){openCourse(card.dataset.course);return;}
+ const selectedCourse=e.target.closest('[data-action="open-selected-course"]');if(selectedCourse){openCourse(selectedCourse.dataset.courseId);return;}
  const difficulty=e.target.closest("[data-difficulty]");if(difficulty){practiceDifficulty=difficulty.dataset.difficulty;selectedCount=Math.min(20,availableForDifficulty().length);levelPage();return;}
  const count=e.target.closest("[data-count]");if(count&&!count.disabled){selectedCount=Number(count.dataset.count);levelPage();return;}
  const level=e.target.closest("[data-level]");if(level){startPractice(20);return;}
@@ -230,8 +235,9 @@ app.addEventListener("click",e=>{
  case "reset":if(confirm("Delete all SkillUp Champions progress saved in this browser?")){progress={};saveProgress();go("progress");}break;
  }
 });
+app.addEventListener("keydown",e=>{const card=e.target.closest(".course-card[data-course]");if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCourse(card.dataset.course);}});
 app.addEventListener("change",e=>{if(e.target&&e.target.id==="sourceCategory"){sourceCategory=e.target.value;sourceQuestionIndex=0;sourceRevealed=false;sourceStudyPage();}else if(e.target&&e.target.id==="examCourseSelect"){timetableCourseId=e.target.value;timetable();}});
-document.getElementById("bottomNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)go(b.dataset.view);});
+document.getElementById("bottomNav").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(b)go(b.dataset.view);});
 document.getElementById("soundToggle").addEventListener("click",()=>{
  if(!("speechSynthesis" in window)){toast("Read aloud is not supported in this browser.");return;}
  if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
