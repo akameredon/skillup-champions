@@ -5,7 +5,7 @@ A release is not called complete until every applicable gate is passed. A Vercel
 | # | Gate | Current status | Evidence / condition |
 |---:|---|---|---|
 | 1 | All 13 Cohort 5 course IDs are present and distinct | PASS | The 13 published course tracks are represented. |
-| 2 | Each course has a non-empty, usable practice pool | PASS | 386 valid, distinct questions are loaded: 28–30 per course, depending on exact duplicates removed. |
+| 2 | Each course has a non-empty, usable practice pool | PASS | 426 valid, distinct questions are loaded across 13 courses: 28–70 per course. Graphic Design now has 70 after the supplied 40-question mock exam was deduplicated and added. |
 | 3 | Every loaded question has a prompt and four answer options | PASS | Imported entries are mapped to four options; malformed source rows are excluded. |
 | 4 | Every answer key points to one of the four options | PASS | Static data validation confirms every key is an integer from 0 to 3. |
 | 5 | Every loaded question has an explanation | PASS | All loaded questions include explanation text; the malformed Data Analysis average item was repaired. |
@@ -21,9 +21,9 @@ A release is not called complete until every applicable gate is passed. A Vercel
 | 15 | Submitted answers cannot be changed | PASS | Submission guard locks answers. |
 | 16 | Results show score and explanations | PASS | Review screen shows learner answer, correct answer and explanation. |
 | 17 | Progress is saved without collecting identity data | PASS | Progress is stored locally; no NIN or OTP is requested. |
-| 18 | Mobile layout and touch targets work on real devices | PENDING | Requires hands-on iPhone and Android viewport testing. |
-| 19 | Keyboard, screen-reader labels and contrast pass accessibility checks | PENDING | Requires assistive-technology and keyboard audit. |
-| 20 | Production end-to-end journey works from home → course → setup → quiz → result → review | PENDING | Source-level fixes and static checks are complete; interactive production browser acceptance is still required. |
+| 18 | Mobile layout and touch targets work on real devices | PARTIAL | Automated Chromium touch test at 390×844 passed for all 13 courses with no horizontal overflow. Physical iPhone and Android checks remain. |
+| 19 | Keyboard, screen-reader labels and contrast pass accessibility checks | PARTIAL | Course cards expose button role, keyboard focus and Enter/Space activation. Full screen-reader and contrast audit remains. |
+| 20 | Production end-to-end journey works from home → course → setup → quiz → result → review | PASS | Production Playwright test passed for all 13 course-open and quiz-start flows, answer selection and navigation; full quiz → result → review; timetable course selector → practice; mobile layout; keyboard activation; and offline course navigation. No client-side errors. |
 
 ## Supplied workbook audit
 
@@ -49,5 +49,14 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 - Video & Photo Editing course page links to a separate source-study flow; the existing timed MCQ bank remains unchanged.
 - Source-study features: topic filter, reveal/hide answer, read-aloud, mark known/review, local progress persistence, and larger text.
 - A persistent header switch lets learners choose the existing SkillUp theme or the supplied plum-and-gold palette.
-- Static QA: app and bank JavaScript syntax parsed; 100 unique IDs; 100 question/answer records; 17 categories; source bank loads before app; service worker v7 caches the new file.
+- Static QA: app and bank JavaScript syntax parsed; 100 unique IDs; 100 question/answer records; 17 categories; source bank loads before app; service worker v10 caches the new file.
 - Production deployment READY; production HTML and source-bank asset returned HTTP 200. Full interactive browser, device and assistive-technology acceptance still required.
+
+
+## Production course-navigation incident and fix
+
+- Root cause: `go(view)` wrote the current page name to `document.body.dataset.view`. The delegated app click handler also searched for the nearest `[data-view]` ancestor. Because the body itself matched that selector, clicks anywhere inside the app were intercepted as navigation to the current view (Home), so course cards and other controls appeared unresponsive.
+- Fix: current page state now uses `data-current-view`; navigation click detection is restricted to actual buttons and links. Course cards are keyboard-focusable, expose button semantics, show an explicit “Open course” affordance, and support Enter/Space activation.
+- Service worker cache bumped to `skillup-champions-v10` and now precaches `graphic-design-source.js` as well as the other learning banks.
+- Production browser acceptance: all 13 course cards opened; each course passed course page → practice setup → quiz start → answer selection → next question. A full 20-question run passed through result and answer review. Timetable selection and its practice shortcut passed. Mobile viewport 390×844 had no horizontal overflow. Theme/text-size controls and keyboard activation passed. Offline reload retained course navigation. No browser console or page errors were detected.
+- The supplied Graphic Design 40-question bank is active in the practice pool; Graphic Design now has 70 unique questions. Total active practice pool is 426 unique questions across all 13 courses.
