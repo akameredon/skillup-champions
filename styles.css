@@ -85,3 +85,5 @@ body.big-text .source-answer strong{font-size:22px;line-height:1.55}
 body.big-text .muted,body.big-text .source-study-head p{font-size:15px;line-height:1.7}
 body.big-text .btn,body.big-text .choice-pill{font-size:15px}
 @media(max-width:420px){.topbar-actions{gap:5px}.topbar-actions .icon-btn{padding:8px 9px;font-size:11px}.topbar-actions #soundToggle{font-size:16px}}
+
+.course-card:focus-visible{outline:3px solid var(--purple);outline-offset:3px}.course-open{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--purple);font-size:12px;font-weight:800}.course-card:active{transform:scale(.99)}
