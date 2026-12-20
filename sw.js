@@ -1,5 +1,5 @@
-const CACHE='skillup-champions-v12';
-const ASSETS=['./','./index.html','./styles.css','./curriculum.js','./exam-bank.js','./spreadsheet-bank.js','./cohort5-expansion-bank.js','./graphic-design-source.js','./video-photo-source.js','./app.js','./manifest.webmanifest'];
+const CACHE='skillup-champions-v13';
+const ASSETS=['./','./index.html','./styles.css','./curriculum.js','./exam-bank.js','./spreadsheet-bank.js','./cohort5-expansion-bank.js','./cohort5-final-questions.js','./graphic-design-source.js','./video-photo-source.js','./app.js','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(ASSETS);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('skillup-champions-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{
