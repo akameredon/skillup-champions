@@ -18,6 +18,22 @@ for (const course of COURSES) {
   }
  }
 }
+
+// Load the completed competency banks after the base and workbook questions.
+// Deduplicate by full prompt and skip any malformed item before it reaches a learner.
+for (const course of COURSES) {
+ const seen = new Set(course.questions.map(q => String(q[0]).trim().toLowerCase()));
+ const additions = [
+  ...((window.SKILLUP_FINAL_EXPANSION && window.SKILLUP_FINAL_EXPANSION[course.id]) || []),
+  ...((window.SKILLUP_LAST_MILE_QUESTIONS && window.SKILLUP_LAST_MILE_QUESTIONS[course.id]) || [])
+ ];
+ for (const q of additions) {
+  const key=String(q[0]||"").trim().toLowerCase();
+  if(!key||seen.has(key)||!Array.isArray(q[1])||q[1].length!==4||new Set(q[1]).size!==4||!Number.isInteger(q[2])||q[2]<0||q[2]>3||!q[3])continue;
+  course.questions.push(q);
+  seen.add(key);
+ }
+}
 let progress = {};
 try { progress = JSON.parse(localStorage.getItem("skillup-champions-progress-v2") || "{}"); } catch {}
 let activeCourse = null, activeLevel = "Timed practice", questionIndex = 0, selectedAnswers = {}, activeQuestions = [], examTimer = null, remainingSeconds = 600, roundSubmitted = false, practiceDifficulty = "all", selectedCount = 20;
