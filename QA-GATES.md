@@ -5,13 +5,13 @@ A release is not called complete until every applicable gate is passed. A Vercel
 | # | Gate | Current status | Evidence / condition |
 |---:|---|---|---|
 | 1 | All 13 Cohort 5 course IDs are present and distinct | PASS | The 13 published course tracks are represented. |
-| 2 | Each course has a non-empty, usable practice pool | PASS | 426 valid, distinct questions are loaded across 13 courses: 28–70 per course. Graphic Design now has 70 after the supplied 40-question mock exam was deduplicated and added. |
+| 2 | Each course has a non-empty, usable practice pool | PASS | 720 questions are recorded across 13 course banks after this release: every course has at least 50; Graphic Design has 100. Exact duplicate-prompt checks found no collisions between the 294 new questions and existing source files. |
 | 3 | Every loaded question has a prompt and four answer options | PASS | Imported entries are mapped to four options; malformed source rows are excluded. |
 | 4 | Every answer key points to one of the four options | PASS | Static data validation confirms every key is an integer from 0 to 3. |
 | 5 | Every loaded question has an explanation | PASS | All loaded questions include explanation text; the malformed Data Analysis average item was repaired. |
 | 6 | Repeated scenario labels do not inflate unique question counts | PASS | Repeated scenario copies and exact duplicates with the existing bank are excluded. |
-| 7 | Difficulty labels reflect actual question difficulty | PARTIAL | Existing curriculum labels are retained; imported workbook items are provisionally tagged as course fundamentals/intermediate. Expert calibration is still required. |
-| 8 | 20 / 50 / 100 choices reflect available unique questions | PARTIAL | 20 is available for all courses. 50 and 100 remain visible but disabled until enough unique, reviewed questions are added. |
+| 7 | Difficulty labels reflect actual question difficulty | PARTIAL | New questions carry Beginner / Intermediate / Advanced labels and practical course topics. Instructor calibration of every item remains required, especially for advanced difficulty. |
+| 8 | 20 / 50 / 100 choices reflect available unique questions | PARTIAL | 20 and 50 are available for all 13 courses. Graphic Design has enough unique questions for 100; the other 12 courses remain locked at 100 until their banks reach 100. Sequential completion rules remain enforced per course. |
 | 9 | A practice round shuffles question order | PASS | Fisher–Yates shuffle is used. |
 | 10 | Answer options shuffle without losing the correct answer | PASS | Options and correctness are shuffled together. |
 | 11 | Timer matches the chosen set at 30 seconds per question | PASS | Duration is calculated as 30 seconds multiplied by selected question count. |
@@ -60,3 +60,14 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 - Service worker cache bumped to `skillup-champions-v10` and now precaches `graphic-design-source.js` as well as the other learning banks.
 - Production browser acceptance: all 13 course cards opened; each course passed course page → practice setup → quiz start → answer selection → next question. A full 20-question run passed through result and answer review. Timetable selection and its practice shortcut passed. Mobile viewport 390×844 had no horizontal overflow. Theme/text-size controls and keyboard activation passed. Offline reload retained course navigation. No browser console or page errors were detected.
 - The supplied Graphic Design 40-question bank is active in the practice pool; Graphic Design now has 70 unique questions. Total active practice pool is 426 unique questions across all 13 courses.
+
+
+## New competency-based expansion (December 2026)
+
+- Added 294 original questions: 22 for each of the 13 Cohort 5 courses, plus 8 additional Graphic Design questions.
+- Current bank target status: 720 distinct items recorded across all courses; at least 50 per course; Graphic Design has 100. The remaining 12 courses still need 50 additional unique items each before 100-question practice can unlock.
+- Static content validation: every new MCQ has four options, an answer index from 0 to 3, a non-empty explanation, a course ID and a difficulty label. 294/294 prompts are unique within the expansion set; no exact prompt matches were found against the previous course-bank files or the preserved Video & Photo short-answer source.
+- New items are original scenario-based practice authored from the course topic outlines and publicly available competency standards. They are not copied from official MDEEG exam papers and must not be described as official exam questions.
+- The Graphic Design bank now reaches 100 items. Its extra questions cover print bleed and safe margins, vector/raster quality, accessibility, brand systems, export, licensing and client handover.
+- The original Video & Photo source bank remains a separate 100-item short-answer study mode; no unsupported multiple-choice distractors were invented for those source answers.
+- Remaining quality work: instructor review of difficulty and answer keys; semantic (not just exact-string) duplicate review; full browser interaction test of 20 → 50 → 100 unlocks on production.
