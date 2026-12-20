@@ -62,6 +62,28 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 - The supplied Graphic Design 40-question bank is active in the practice pool; Graphic Design now has 70 unique questions. Total active practice pool is 426 unique questions across all 13 courses.
 
 
+## Audited course question counts after expansion
+
+| Course | Unique questions | 50-question round | 100-question round |
+|---|---:|---|---|
+| AI Prompt Engineering | 52 | Available | Locked |
+| Graphic Design | 100 | Available | Available after completing 50 |
+| Virtual Assistant | 52 | Available | Locked |
+| Drone Pilot | 52 | Available | Locked |
+| Video & Photo Editing | 52 | Available | Locked |
+| Computer Appreciation | 51 | Available | Locked |
+| Voice Acting | 52 | Available | Locked |
+| AI Content Creation | 52 | Available | Locked |
+| Digital Marketing | 50 | Available | Locked |
+| Data Analysis | 51 | Available | Locked |
+| CCTV Engineer | 52 | Available | Locked |
+| Phone Repairs | 52 | Available | Locked |
+| Clean Energy | 52 | Available | Locked |
+
+- Integrated script-load simulation loaded the actual course, common, workbook, Graphic Design source, and expansion files in production order.
+- All 720 loaded course questions passed structural checks: non-empty prompt and explanation, exactly four options, and a valid answer index. No duplicate prompt remained within any course bank.
+- The 100-question round is not falsely enabled for a course until that course contains 100 unique questions and the learner has completed its 50-question round.
+
 ## New competency-based expansion (December 2026)
 
 - Added 294 original questions: 22 for each of the 13 Cohort 5 courses, plus 8 additional Graphic Design questions.
