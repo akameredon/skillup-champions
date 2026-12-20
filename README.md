@@ -26,9 +26,11 @@ SkillUp Champions is not the official MDEEG portal and is not endorsed by the Mi
 The official MDEEG public notice and timetable pages checked confirm that candidates must be registered, have verified NIN and write only during their assigned day/time (WAT). Those official pages do not state the 20-question count, 10-minute duration, single-attempt rule or course-specific cut-offs. The timed drill reflects the user-supplied reported format and must not be represented as the official exam interface or a guaranteed replica.
 
 ## Question-bank status
-The app loads 386 valid, distinct questions across all 13 courses (28–30 per course). This combines the original 260-question bank with 126 new unique prompts curated from the supplied workbook. The workbook contains 10,000 rows, but these repeat 10 core question stems per course across 77 scenario-labelled sets; those labels do not create 10,000 independent questions. Four prompts exactly duplicated existing questions and were excluded. The Data Analysis first question was malformed in all 77 repeated copies; one corrected version is included, and the malformed copies are excluded.
+The current audited bank contains 720 distinct practice questions across 13 separate course tracks. The previously reviewed bank contained 426 questions. This release adds 294 original course-specific questions: 22 for each course, plus 8 additional Graphic Design questions. Exact prompt duplicates were checked against the existing question files and the supplied Video & Photo source bank; none were found. Each new MCQ has four options, a keyed answer, an explanation and a course/topic label. The new items are tagged Beginner, Intermediate or Advanced; difficulty calibration by subject-matter instructors remains a quality-improvement task.
 
-Practice lengths unlock sequentially for each course: complete a 20-question round to unlock 50, then complete a 50-question round to unlock 100. A longer round is startable only when that course has enough distinct questions; the app never repeats questions just to fill a set. Existing learners' completed 20-question rounds are recognised when progress is present in the same browser. The source workbook has no difficulty field; its imported course-fundamentals items are provisionally tagged intermediate and still need human calibration.
+Every course now has at least 50 unique questions for mixed practice. Graphic Design has 100. Other courses currently have at least 50 but do not yet have 100; their 100-question level remains locked until their banks are expanded and reviewed. The app never repeats a question to fill a selected round. Complete 20 questions to unlock 50, then complete 50 to unlock 100, separately for each course. Existing learners' completed rounds are recognised when progress is present in the same browser.
+
+The 10,000-row supplied workbook was audited: its scenario-labelled sets repeat 10 core question stems per course, so they are not 10,000 independent questions. Four duplicated prompts were excluded, and the malformed Data Analysis average item was corrected once rather than importing its malformed copies. The original 100-item Video & Photo short-answer source remains preserved in its separate study mode; it is not silently converted into MCQs with invented distractors.
 
 ## Privacy and identity
 The app does not verify NIN, IMSSBN, candidate registration or exam eligibility. Do not request or store real NINs, IMSSBNs, passwords, OTPs or full phone numbers. Progress is saved locally in the current browser and is not cloud-synchronised.
@@ -36,7 +38,7 @@ The app does not verify NIN, IMSSBN, candidate registration or exam eligibility.
 ## Current limitations / next milestones
 - No cloud learner accounts or synchronisation.
 - No admin CMS, question approval workflow or import/export interface.
-- No 100-question bank per course yet.
+- Graphic Design currently has 100 mixed-practice questions; the other 12 course banks still need expansion from 50 to 100 unique reviewed questions.
 - No official exam delivery, candidate lookup, eligibility verification or enforcement of official one-attempt rules.
 - Full interactive browser, mobile, accessibility and offline acceptance testing is still required before claiming release readiness.
 
