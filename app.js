@@ -35,9 +35,30 @@ function openCourse(courseId){
  activeCourse=selected;practiceDifficulty="all";selectedCount=20;go("course");
 }
 function courseStats(id){
- const stats=progress[id] || {attempts:0,best:0,bestTotal:0,bestPercent:0,correct:0};
+ const stats=progress[id] || {attempts:0,best:0,bestTotal:0,bestPercent:0,correct:0,completedLevels:[]};
  if(stats.bestTotal===undefined && stats.attempts>0){stats.bestTotal=20;stats.bestPercent=(stats.best||0)/20;}
+ if(!Array.isArray(stats.completedLevels)) stats.completedLevels=[];
+ // Preserve existing completed 20-question practice history when upgrading.
+ if(stats.attempts>0 && (stats.bestTotal||20)>=20 && !stats.completedLevels.includes(20)) stats.completedLevels.push(20);
+ if(stats.bestTotal>=50 && !stats.completedLevels.includes(50)) stats.completedLevels.push(50);
+ if(stats.bestTotal>=100 && !stats.completedLevels.includes(100)) stats.completedLevels.push(100);
+ progress[id]=stats;
  return stats;
+}
+function levelUnlockState(count,poolLength){
+ const done=courseStats(activeCourse.id).completedLevels;
+ if(count===20)return {unlocked:poolLength>=20,reason:poolLength<20?"Not enough unique questions yet":""};
+ if(count===50){
+  if(!done.includes(20))return {unlocked:false,reason:"Complete the 20-question level first"};
+  if(poolLength<50)return {unlocked:false,reason:"50 unique questions are not available in this course yet"};
+  return {unlocked:true,reason:"Unlocked after completing 20 questions"};
+ }
+ if(count===100){
+  if(!done.includes(50))return {unlocked:false,reason:"Complete the 50-question level first"};
+  if(poolLength<100)return {unlocked:false,reason:"100 unique questions are not available in this course yet"};
+  return {unlocked:true,reason:"Unlocked after completing 50 questions"};
+ }
+ return {unlocked:false,reason:"Unavailable"};
 }
 function shell(content){ app.innerHTML = content + '<footer>SkillUp Champions is an independent learning and exam-preparation resource. It is not the official MDEEG portal and is not endorsed by the Ministry. Questions are original practice material, not official past questions. <a href="https://mdeeg.im.gov.ng/skill-up" target="_blank" rel="noopener">Official SkillUp portal</a> · <a href="https://mdeeg.im.gov.ng/pre-admission-exam" target="_blank" rel="noopener">Official exam page</a> · <a href="https://www.myimoapp.com/" target="_blank" rel="noopener">MyImoApp</a> · <a href="https://mdeeg.im.gov.ng/timetable.pdf" target="_blank" rel="noopener">Official timetable PDF</a></footer>'; }
 function render(view="home"){
@@ -114,7 +135,7 @@ function levelPage(){
  const c=activeCourse, pool=availableForDifficulty();
  if(selectedCount>pool.length) selectedCount=Math.min(20,pool.length);
  const counts=[20,50,100];
- const countButtons='<div class="choice-row">'+counts.map(n=>'<button class="choice-pill '+(n===selectedCount?'chosen':'')+'" '+(n>pool.length?'disabled':'')+' data-count="'+n+'">'+n+' questions'+(n>pool.length?' · locked':'')+'</button>').join("")+'</div><p class="muted small-note">'+(pool.length<20?'This level currently has '+pool.length+' questions. You can practise all of them.':'50 and 100 unlock when enough reviewed, unique questions are added. We never repeat questions just to fill a longer set.')+'</p>';
+ const countButtons='<div class="choice-row">'+counts.map(n=>{const state=levelUnlockState(n,pool.length);return '<button class="choice-pill '+(n===selectedCount?'chosen':'')+'" '+(!state.unlocked?'disabled':'')+' data-count="'+n+'" title="'+escapeHTML(state.reason)+'">'+n+' questions'+(!state.unlocked?' · locked':'')+'</button>';}).join("")+'</div><p class="muted small-note">Progression is sequential for each course: complete 20 to unlock 50, then complete 50 to unlock 100. Longer rounds also require enough distinct questions in that course; questions are never repeated just to fill a set. '+(pool.length<100?'This course currently has '+pool.length+' unique questions.':'' )+'</p>';
  const diffs=[["all","Mixed / all levels"],["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]];
  const startCount=Math.min(selectedCount,pool.length);
  shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">Question count</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. Allow about 30 seconds per question: 20 = 10 minutes, 50 = 25 minutes, 100 = 50 minutes. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Questions available</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(startCount===0?'disabled':'')+'>Start '+startCount+'-question practice</button></section>');
@@ -150,6 +171,9 @@ function finishRound(autoSubmitted=false){
  const total=activeQuestions.length;
  const correct=activeQuestions.reduce((n,q,i)=>n+(selectedAnswers[i]===q[2]?1:0),0);
  const stats=courseStats(activeCourse.id);
+ if(!Array.isArray(stats.completedLevels))stats.completedLevels=[];
+ if(!stats.completedLevels.includes(total))stats.completedLevels.push(total);
+ stats.completedLevels.sort((a,b)=>a-b);
  const scoreRatio=total?correct/total:0;
  const previousRatio=stats.bestTotal?stats.best/Math.max(1,stats.bestTotal):0;
  if(scoreRatio>previousRatio||!stats.bestTotal){stats.best=correct;stats.bestTotal=total;stats.bestPercent=scoreRatio;}
