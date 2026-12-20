@@ -114,7 +114,6 @@ for(const [id,items] of Object.entries(specs)){
  });
  all[id]=rows;
 }
-all["computer-appreciation"].push(["Which practice makes a recovery plan dependable?",["Restore a test backup in a controlled exercise","Assume the backup is usable without checking","Keep the only backup on the same failing device","Delete the recovery instructions"],0,"A tested restore confirms that the backup and procedure actually work.","Recovery planning","Advanced"]);
 all["data-analysis"].push(["A report uses a small non-random sample. What is the most responsible conclusion?",["State the sample limitation and avoid generalising beyond the evidence","Claim it represents everyone","Hide the sample size","Treat every response as proof of causation"],0,"A small or biased sample limits how widely results can be generalised.","Sampling bias","Advanced"]);
 all["digital-marketing"].push(["A campaign is nearing its approved spending cap. What should the marketer do?",["Check pacing and follow the approved budget controls before changing spend","Increase the budget without approval","Ignore the spend report","Create duplicate campaigns to bypass the limit"],0,"Spend should remain within the approved limit and any changes need authorisation.","Budget pacing","Advanced"]);
 window.SKILLUP_LAST_MILE_QUESTIONS=all;
