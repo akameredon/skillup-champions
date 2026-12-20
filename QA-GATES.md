@@ -5,7 +5,7 @@ A release is not called complete until every applicable gate is passed. A Vercel
 | # | Gate | Current status | Evidence / condition |
 |---:|---|---|---|
 | 1 | All 13 Cohort 5 course IDs are present and distinct | PASS | The 13 published course tracks are represented. |
-| 2 | Each course has a non-empty, usable practice pool | PASS | 720 questions are recorded across 13 course banks after this release: every course has at least 50; Graphic Design has 100. Exact duplicate-prompt checks found no collisions between the 294 new questions and existing source files. |
+| 2 | Each course has a non-empty, usable practice pool | PASS | 720 course-question entries are recorded across 13 course banks after this release: every course has at least 50; Graphic Design has 100. Prompts are unique within each course; the 10 shared digital-literacy and aptitude foundations intentionally recur across course banks. |
 | 3 | Every loaded question has a prompt and four answer options | PASS | Imported entries are mapped to four options; malformed source rows are excluded. |
 | 4 | Every answer key points to one of the four options | PASS | Static data validation confirms every key is an integer from 0 to 3. |
 | 5 | Every loaded question has an explanation | PASS | All loaded questions include explanation text; the malformed Data Analysis average item was repaired. |
@@ -81,7 +81,7 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 | Clean Energy | 52 | Available | Locked |
 
 - Integrated script-load simulation loaded the actual course, common, workbook, Graphic Design source, and expansion files in production order.
-- All 720 loaded course questions passed structural checks: non-empty prompt and explanation, exactly four options, and a valid answer index. No duplicate prompt remained within any course bank.
+- All 720 loaded course-question entries passed structural checks: non-empty prompt and explanation, exactly four options, and a valid answer index. No duplicate prompt remained within any individual course bank. The common digital-literacy and aptitude questions intentionally recur across courses.
 - The 100-question round is not falsely enabled for a course until that course contains 100 unique questions and the learner has completed its 50-question round.
 
 ## New competency-based expansion (December 2026)
