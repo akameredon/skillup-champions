@@ -12,6 +12,6 @@ const rows=[
 ["A printer says the artwork has text too close to the edge. What should be corrected?",["Move important content inside the safe margin","Increase the bleed only and leave text in place","Stretch the page","Convert the text to audio"],0,"Safe margins protect essential text from being cut during trimming.","Print production","Beginner"]
 ];
 const seen=new Set(c.questions.map(q=>String(q[0]).trim().toLowerCase()));let added=0;
-for(const r of rows){if(seen.has(r[0].toLowerCase()))continue;c.questions.push([...r,"Graphic Design advanced expansion",r[5]||"Intermediate"]);seen.add(r[0].toLowerCase());added++;}
+for(const r of rows){if(seen.has(r[0].toLowerCase()))continue;c.questions.push([...r,"Intermediate","Graphic Design advanced expansion"]);seen.add(r[0].toLowerCase());added++;}
 window.SKILLUP_GRAPHIC_FINAL_ADDED=added;
 })();
