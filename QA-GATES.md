@@ -84,15 +84,14 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 - All 1,300 loaded course-question entries passed structural checks: non-empty prompt and explanation, exactly four distinct options, valid answer index and recognised difficulty. No duplicate prompt remains within any individual course bank. The shared digital-literacy and aptitude foundations intentionally recur across courses.
 - The 100-question round is not falsely enabled for a course until that course contains 100 unique questions and the learner has completed its 50-question round.
 
-## New competency-based expansion (December 2026)
+## Question-bank expansion (December 2026)
 
-- Added 294 original questions: 22 for each of the 13 Cohort 5 courses, plus 8 additional Graphic Design questions.
-- Current bank target status: 720 distinct items recorded across all courses; at least 50 per course; Graphic Design has 100. The remaining 12 courses still need 50 additional unique items each before 100-question practice can unlock.
-- Static content validation: every new MCQ has four options, an answer index from 0 to 3, a non-empty explanation, a course ID and a difficulty label. 294/294 prompts are unique within the expansion set; no exact prompt matches were found against the previous course-bank files or the preserved Video & Photo short-answer source.
-- New items are original scenario-based practice authored from the course topic outlines and publicly available competency standards. They are not copied from official MDEEG exam papers and must not be described as official exam questions.
-- The Graphic Design bank now reaches 100 items. Its extra questions cover print bleed and safe margins, vector/raster quality, accessibility, brand systems, export, licensing and client handover.
-- The original Video & Photo source bank remains a separate 100-item short-answer study mode; no unsupported multiple-choice distractors were invented for those source answers.
-- Remaining quality work: instructor review of difficulty and answer keys; semantic (not just exact-string) duplicate review; full browser interaction test of 20 → 50 → 100 unlocks on production.
+- The current app loads 1,300 MCQs: exactly 100 unique prompts per course across 13 courses.
+- Every course has at least 20 Beginner, 20 Intermediate and 20 Advanced questions.
+- Every MCQ has four distinct options, a valid answer index, an explanation and a difficulty label.
+- The 100-item Video & Photo short-answer source remains separate and retains its original wording.
+- New practice items are original course-specific competency questions, not official MDEEG past questions.
+- Human subject-matter review of all answer keys and difficulty labels remains recommended before high-stakes use.
 
 
 ## Final question-bank and practice-setup verification
