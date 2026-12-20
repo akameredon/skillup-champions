@@ -81,7 +81,7 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 | Clean Energy | 52 | Available | Locked |
 
 - Integrated script-load simulation loaded the actual course, common, workbook, Graphic Design source, and expansion files in production order.
-- All 720 loaded course-question entries passed structural checks: non-empty prompt and explanation, exactly four options, and a valid answer index. No duplicate prompt remained within any individual course bank. The common digital-literacy and aptitude questions intentionally recur across courses.
+- All 1,300 loaded course-question entries passed structural checks: non-empty prompt and explanation, exactly four distinct options, valid answer index and recognised difficulty. No duplicate prompt remains within any individual course bank. The shared digital-literacy and aptitude foundations intentionally recur across courses.
 - The 100-question round is not falsely enabled for a course until that course contains 100 unique questions and the learner has completed its 50-question round.
 
 ## New competency-based expansion (December 2026)
@@ -93,3 +93,15 @@ Do not announce 100% completion while any gate is PARTIAL or PENDING. Re-run thi
 - The Graphic Design bank now reaches 100 items. Its extra questions cover print bleed and safe margins, vector/raster quality, accessibility, brand systems, export, licensing and client handover.
 - The original Video & Photo source bank remains a separate 100-item short-answer study mode; no unsupported multiple-choice distractors were invented for those source answers.
 - Remaining quality work: instructor review of difficulty and answer keys; semantic (not just exact-string) duplicate review; full browser interaction test of 20 → 50 → 100 unlocks on production.
+
+
+## Final question-bank and practice-setup verification
+
+- 13 courses × 100 questions = 1,300 loaded question entries.
+- Each course has exactly 100 unique prompts after all base, workbook, source and generated banks are loaded.
+- Every item has four distinct answer options, a valid answer index, an explanation and a difficulty classification.
+- Every course has at least 20 Beginner, 20 Intermediate and 20 Advanced questions.
+- Practice selection deduplicates prompts before sampling, so a single 20-, 50- or 100-question round cannot contain duplicate prompts.
+- Sequential mixed practice is enforced per course: 20 completed unlocks 50; 50 completed unlocks 100.
+- Difficulty-specific practice is available independently and does not falsely mark a mixed 20/50/100 milestone complete.
+- Cross-round exclusion is not yet implemented: 100 unique questions per course cannot fill three mutually exclusive rounds of 20 + 50 + 100. That requires 170 unique questions per course.
