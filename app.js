@@ -36,12 +36,11 @@ function openCourse(courseId){
 }
 function courseStats(id){
  const stats=progress[id] || {attempts:0,best:0,bestTotal:0,bestPercent:0,correct:0,completedLevels:[]};
- if(stats.bestTotal===undefined && stats.attempts>0){stats.bestTotal=20;stats.bestPercent=(stats.best||0)/20;}
  if(!Array.isArray(stats.completedLevels)) stats.completedLevels=[];
- // Preserve existing completed 20-question practice history when upgrading.
- if(stats.attempts>0 && (stats.bestTotal||20)>=20 && !stats.completedLevels.includes(20)) stats.completedLevels.push(20);
- if(stats.bestTotal>=50 && !stats.completedLevels.includes(50)) stats.completedLevels.push(50);
- if(stats.bestTotal>=100 && !stats.completedLevels.includes(100)) stats.completedLevels.push(100);
+ // Migrate only exact historic round sizes; a 20+ question difficulty drill is not a 20-question milestone.
+ if(stats.attempts>0 && stats.bestTotal===20 && !stats.completedLevels.includes(20)) stats.completedLevels.push(20);
+ if(stats.bestTotal===50){if(!stats.completedLevels.includes(20))stats.completedLevels.push(20);if(!stats.completedLevels.includes(50))stats.completedLevels.push(50);}
+ if(stats.bestTotal===100){[20,50,100].forEach(n=>{if(!stats.completedLevels.includes(n))stats.completedLevels.push(n);});}
  progress[id]=stats;
  return stats;
 }
@@ -129,16 +128,20 @@ function questionDifficulty(q){
  return "unrated";
 }
 function availableForDifficulty(){
- return practiceDifficulty==="all"?activeCourse.questions:activeCourse.questions.filter(q=>questionDifficulty(q)===practiceDifficulty);
+ const source=practiceDifficulty==="all"?activeCourse.questions:activeCourse.questions.filter(q=>questionDifficulty(q)===practiceDifficulty);
+ const seen=new Set();
+ return source.filter(q=>{const key=String(q[0]).trim().toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
 }
 function levelPage(){
- const c=activeCourse, pool=availableForDifficulty();
- if(selectedCount>pool.length) selectedCount=Math.min(20,pool.length);
+ const c=activeCourse,pool=availableForDifficulty(),mixed=practiceDifficulty==="all";
+ if(mixed && selectedCount>pool.length)selectedCount=Math.min(20,pool.length);
  const counts=[20,50,100];
- const countButtons='<div class="choice-row">'+counts.map(n=>{const state=levelUnlockState(n,pool.length);return '<button class="choice-pill '+(n===selectedCount?'chosen':'')+'" '+(!state.unlocked?'disabled':'')+' data-count="'+n+'" title="'+escapeHTML(state.reason)+'">'+n+' questions'+(!state.unlocked?' · locked':'')+'</button>';}).join("")+'</div><p class="muted small-note">Progression is sequential for each course: complete 20 to unlock 50, then complete 50 to unlock 100. Longer rounds also require enough distinct questions in that course; questions are never repeated just to fill a set. '+(pool.length<100?'This course currently has '+pool.length+' unique questions.':'' )+'</p>';
+ const countButtons=mixed?'<div class="choice-row">'+counts.map(n=>{const state=levelUnlockState(n,pool.length);return '<button class="choice-pill '+(n===selectedCount?'chosen':'')+'" '+(!state.unlocked?'disabled':'')+' data-count="'+n+'" title="'+escapeHTML(state.reason)+'">'+n+' questions'+(!state.unlocked?' · complete previous level':'')+'</button>';}).join("")+'</div><p class="muted small-note">Complete 20 questions to open the 50-question round. Complete 50 to open the 100-question round. Each round draws distinct questions from this course bank.</p>':
+ '<div class="notice compact-notice"><strong>'+pool.length+' '+(practiceDifficulty.charAt(0).toUpperCase()+practiceDifficulty.slice(1))+' questions available.</strong> This focused practice includes every available question at this difficulty. Mixed practice has the separate 20 → 50 → 100 progression.</div>';
  const diffs=[["all","Mixed / all levels"],["beginner","Beginner"],["intermediate","Intermediate"],["advanced","Advanced"]];
- const startCount=Math.min(selectedCount,pool.length);
- shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">Question count</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. Allow about 30 seconds per question: 20 = 10 minutes, 50 = 25 minutes, 100 = 50 minutes. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Questions available</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(startCount===0?'disabled':'')+'>Start '+startCount+'-question practice</button></section>');
+ const startCount=mixed?Math.min(selectedCount,pool.length):pool.length;
+ const countLabel=mixed?startCount+"-question practice":startCount+"-question "+practiceDifficulty+" practice";
+ shell('<button class="back" data-action="course">← '+escapeHTML(c.name)+'</button><section class="card practice-panel"><div class="eyebrow" style="color:var(--purple)">PRACTICE SETUP</div><h2>Choose how to practise</h2><label class="field-label">Question difficulty</label><div class="choice-row difficulty-row">'+diffs.map(([v,label])=>'<button class="choice-pill '+(practiceDifficulty===v?'chosen':'')+'" data-difficulty="'+v+'">'+label+'</button>').join("")+'</div><label class="field-label">'+(mixed?"Question count":"Available practice set")+'</label>'+countButtons+'<div class="notice compact-notice">Each question has a simple explanation after submission. Allow about 30 seconds per question. This is an independent practice tool, not the official exam system.</div><div class="stats"><div class="stat"><strong>'+pool.length+'</strong><span>Unique questions available</span></div><div class="stat"><strong>30 sec</strong><span>Per question</span></div><div class="stat"><strong>4</strong><span>Answer choices</span></div></div><button class="btn btn-solid btn-block" data-action="start-exam" '+(startCount===0?'disabled':'')+'>Start '+countLabel+'</button></section>');
 }
 function shuffleItems(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
 function startPractice(count=20){
@@ -172,7 +175,7 @@ function finishRound(autoSubmitted=false){
  const correct=activeQuestions.reduce((n,q,i)=>n+(selectedAnswers[i]===q[2]?1:0),0);
  const stats=courseStats(activeCourse.id);
  if(!Array.isArray(stats.completedLevels))stats.completedLevels=[];
- if(!stats.completedLevels.includes(total))stats.completedLevels.push(total);
+ if([20,50,100].includes(total)&&!stats.completedLevels.includes(total))stats.completedLevels.push(total);
  stats.completedLevels.sort((a,b)=>a-b);
  const scoreRatio=total?correct/total:0;
  const previousRatio=stats.bestTotal?stats.best/Math.max(1,stats.bestTotal):0;
@@ -242,7 +245,7 @@ app.addEventListener("click",e=>{
  case "lesson":go("lesson");break;
  case "course":go("course");break;
  case "choose-level":levelPage();break;
- case "start-exam":startPractice(Math.min(selectedCount,availableForDifficulty().length));break;
+ case "start-exam":startPractice(practiceDifficulty==="all"?Math.min(selectedCount,availableForDifficulty().length):availableForDifficulty().length);break;
  case "exit-exam":if(confirm("Exit this timed drill? Your current answers will be submitted and locked."))finishRound(true);break;
  case "previous":if(!roundSubmitted){questionIndex=Math.max(0,questionIndex-1);quizPage();}break;
  case "next":if(!roundSubmitted){if(questionIndex===activeQuestions.length-1)finishRound(false);else{questionIndex++;quizPage();}}break;
